@@ -240,6 +240,11 @@ public static class DomainReferenceFinder {
                 if (gs.Parent.Element != null) yield return gs.Parent.Element;
                 break;
 
+            case UserComment uc:
+                if (uc.Parent != null) yield return uc.Parent;
+                if (uc.ReplyTo != null) yield return uc.ReplyTo;
+                break;
+
             case CustomType ct:
                 if (ct.Parent != null) yield return ct.Parent;
                 break;

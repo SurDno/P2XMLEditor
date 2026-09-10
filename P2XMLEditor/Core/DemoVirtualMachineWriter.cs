@@ -104,4 +104,31 @@ public class DemoVirtualMachineWriter(string vmPath, VirtualMachine virtualMachi
 	/// Demo localizations are stored inline inside GameString.xml — no separate folder needed.
 	/// </summary>
 	protected override void SaveLocalizations(WriterSettings settings) { }
+
+	/// <summary>
+	/// The editor comment store: plain (ungzipped) xml under USERCOMMENT/, written only when the VM
+	/// carries comments (the intros ship none).
+	/// </summary>
+	protected override void SaveExtras(WriterSettings settings) {
+		var comments = Vm.GetElementsByType<UserComment>().OrderBy(c => c.Id).ToList();
+		if (comments.Count == 0) return;
+
+		var writer = new DemoXElementUserCommentWriter();
+		var root = new XElement("UserComment", comments.Select(c => writer.ToXml(c, settings)));
+
+		var filePath = Path.Combine(VmPath, "USERCOMMENT", "UserComment.xml");
+		EnsureDirectory(filePath);
+
+		var body = new StringBuilder();
+		using (var stringWriter = new StringWriter(body))
+		using (var xmlWriter = XmlWriter.Create(stringWriter, XmlSettings))
+			root.Save(xmlWriter);
+
+		using var fileStream = File.Create(filePath);
+		fileStream.Write(Encoding.UTF8.GetPreamble());
+		fileStream.Write(Encoding.UTF8.GetBytes("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n"));
+		fileStream.Write(Encoding.UTF8.GetBytes(body.ToString()));
+
+		Logger.Log(LogLevel.Info, $"Saved {comments.Count} user comments to {filePath}");
+	}
 }

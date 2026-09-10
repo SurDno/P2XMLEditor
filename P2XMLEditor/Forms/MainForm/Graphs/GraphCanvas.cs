@@ -43,6 +43,9 @@ public sealed class GraphCanvas : UserControl {
 
 	private readonly Dictionary<ulong, PointF> _positions = [];
 	private readonly Dictionary<ulong, RectangleF> _bounds = [];
+	// node id -> number of editor comments on it, recomputed per displayed graph so DrawNode never
+	// touches the live reference index (which a graph edit would force to rebuild mid-repaint).
+	private Dictionary<ulong, int> _commentCounts = [];
 
 	private VmElement _container = null!;
 	private float _zoom = 1f;
@@ -105,6 +108,10 @@ public sealed class GraphCanvas : UserControl {
 		_container = container;
 		_selectedNode = null;
 		_selectedLink = null;
+		_commentCounts = _vm.GetElementsByType<UserComment>()
+			.Where(c => c.Parent != null)
+			.GroupBy(c => c.Parent!.Id)
+			.ToDictionary(g => g.Key, g => g.Count());
 		Relayout();
 		SelectionChanged?.Invoke(this, EventArgs.Empty);
 	}
@@ -428,6 +435,19 @@ public sealed class GraphCanvas : UserControl {
 		g.FillRectangle(headerFill, headerRect);
 		g.DrawString(Truncate(GraphTopology.NameOf(node), 26), header, Brushes.Black,
 			headerRect.X + 4 * _zoom, headerRect.Y + 4 * _zoom);
+
+		var comments = _commentCounts.GetValueOrDefault(node.Id);
+		if (comments > 0) {
+			var d = 15 * _zoom;
+			var bx = headerRect.Right - d - 3 * _zoom;
+			var by = headerRect.Y + (HeaderHeight * _zoom - d) / 2;
+			using var bubble = new SolidBrush(Color.FromArgb(255, 193, 59));
+			g.FillEllipse(bubble, bx, by, d, d);
+			g.DrawEllipse(Pens.DarkGoldenrod, bx, by, d, d);
+			var label = comments > 9 ? "9+" : comments.ToString();
+			var lsz = g.MeasureString(label, body);
+			g.DrawString(label, body, Brushes.Black, bx + (d - lsz.Width) / 2, by + (d - lsz.Height) / 2);
+		}
 
 		if (GraphTopology.IsInitial(node)) {
 			using var initial = new Pen(Color.SeaGreen, Math.Max(1f, 3f * _zoom));

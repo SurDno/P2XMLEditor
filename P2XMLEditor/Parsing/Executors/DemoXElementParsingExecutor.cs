@@ -34,6 +34,7 @@ public class DemoXElementParsingExecutor : ParsingExecutor {
 
 	protected internal override IParser<RawGameRootData> GameRootLoader => new DemoXElementGameRootLoader();
 	protected internal override IParser<RawGameStringData> GameStringLoader => new DemoXElementGameStringLoader();
+	protected internal override IParser<RawUserCommentData>? UserCommentLoader => new DemoXElementUserCommentLoader();
 	protected internal override IParser<RawGraphLinkData> GraphLinkLoader => new DemoXElementGraphLinkLoader();
 	protected internal override IParser<RawGraphData> GraphLoader => new DemoXElementGraphLoader();
 	protected internal override IParser<RawMindMapLinkData> MindMapLinkLoader => new DemoXElementMindMapLinkLoader();

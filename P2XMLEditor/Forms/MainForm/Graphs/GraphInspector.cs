@@ -262,6 +262,8 @@ public sealed class GraphInspector : Panel {
 
 		Section(node.GetType().Name, generalHost, general.Height + 74);
 
+		CommentsSection(node);
+
 		if (node is Graph graph) {
 			var inputs = new InputParamsEditor(_vm);
 			inputs.SetGraph(graph);
@@ -276,6 +278,29 @@ public sealed class GraphInspector : Panel {
 		actions.SetNode(node);
 		actions.Changed += (_, _) => Touch();
 		Section("Actions — what runs when a link arrives", actions, ActionsHeight());
+	}
+
+	/// <summary>
+	/// Editor developer comments attached to this node (demo VMs only), oldest first, replies
+	/// marked. Read-only — this surfaces the annotation, it does not author it.
+	/// </summary>
+	private void CommentsSection(VmElement node) {
+		var comments = _vm.GetElementsByType<UserComment>()
+			.Where(c => c.Parent == node)
+			.OrderBy(c => c.CreationTime, StringComparer.Ordinal).ToList();
+		if (comments.Count == 0) return;
+
+		var lines = comments.Select(c => {
+			var indent = c.ReplyTo != null ? "    ↳ " : "";
+			var flags = (c.Hidden ? "  [hidden]" : "") + (c.Active ? "" : "  [inactive]");
+			return $"{indent}#{c.Author} · {c.CreationTime}{flags}\r\n{indent}{c.CommentText.Trim()}";
+		});
+
+		var box = new TextBox {
+			Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical,
+			BackColor = SystemColors.Window, Text = string.Join("\r\n\r\n", lines)
+		};
+		Section($"Comments ({comments.Count})", box, 160);
 	}
 
 	/// <summary>

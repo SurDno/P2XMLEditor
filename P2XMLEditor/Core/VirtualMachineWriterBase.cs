@@ -70,7 +70,14 @@ public abstract class VirtualMachineWriterBase(string vmPath, VirtualMachine vir
 		foreach (var (type, (fileName, getElements)) in TypeMapping)
 			SaveFile(fileName, getElements(Vm), type, settings);
 		SaveLocalizations(settings);
+		SaveExtras(settings);
 	}
+
+	/// <summary>
+	/// Format-specific artifacts outside the per-type files (e.g. the demo's editor comment store).
+	/// Nothing by default.
+	/// </summary>
+	protected virtual void SaveExtras(WriterSettings settings) { }
 
 	/// <summary>Saves one element-type file. Implemented differently for Release vs Demo.</summary>
 	protected abstract void SaveFile(string baseFileName, IEnumerable<VmElement> elements, Type elementType, WriterSettings settings);

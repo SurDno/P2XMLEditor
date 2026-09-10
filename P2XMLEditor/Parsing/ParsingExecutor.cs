@@ -42,6 +42,10 @@ public abstract class ParsingExecutor {
 	protected internal abstract IParser<RawStateData> StateLoader { get; }
 	protected internal abstract IParser<RawTalkingData> TalkingLoader { get; }
 
+	// Optional: only the demo ships an editor comment store, so this stays null elsewhere and the
+	// load is skipped rather than forcing every format to supply a loader.
+	protected internal virtual IParser<RawUserCommentData>? UserCommentLoader => null;
+
 	public readonly List<RawActionLineData> ActionLines = [];
 	public readonly List<RawActionData> Actions = [];
 	public readonly List<RawBlueprintData> Blueprints = [];
@@ -76,6 +80,7 @@ public abstract class ParsingExecutor {
 	public readonly List<RawSpeechData> Speeches = [];
 	public readonly List<RawStateData> States = [];
 	public readonly List<RawTalkingData> Talkings = [];
+	public readonly List<RawUserCommentData> UserComments = [];
 
 	public bool UseParallel { get; set; } = true;
 
@@ -142,6 +147,11 @@ public abstract class ParsingExecutor {
                 action();
             }
         }
+
+		// Editor comment store: demo-only, in its own directory as plain xml, and absent from most
+		// VMs — the loader tolerates a missing file, so this just no-ops where there is nothing.
+		if (UserCommentLoader is { } userCommentLoader)
+			Load(userCommentLoader, Path.Combine(directory, "USERCOMMENT", "UserComment.xml"), UserComments);
 	}
 	
 	protected static void Load<T>(IParser<T> loader, string path, List<T> target) where T : struct {

@@ -53,7 +53,8 @@ public class VirtualMachine {
 		[typeof(Scene)] = [],
 		[typeof(Speech)] = [],
 		[typeof(State)] = [],
-		[typeof(Talking)] = []
+		[typeof(Talking)] = [],
+		[typeof(UserComment)] = []
 	};
 	public HashSet<string> Languages { get; } = [];
 

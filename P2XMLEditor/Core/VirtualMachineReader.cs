@@ -216,6 +216,7 @@ public class VirtualMachineReader {
 		AddElements(_executor.MindMapNodeContents);
 		AddElements(_executor.Samples);
 		AddElements(_executor.Quests);
+		AddElements(_executor.UserComments);
 	}
 
 	private void AddElements(List<RawGameRootData> raws) {
@@ -615,6 +616,18 @@ public class VirtualMachineReader {
 		}
 	}
 
+	private void AddElements(List<RawUserCommentData> raws) {
+		var span = CollectionsMarshal.AsSpan(raws);
+		for (var i = 0; i < span.Length; i++) {
+			ref var raw = ref span[i];
+			var id = raw.Id;
+			var elem = new UserComment(id);
+			_vm.ElementsById[id] = elem;
+			_vm.ElementsByType[typeof(VmElement)].Add(elem);
+			_vm.ElementsByType[typeof(UserComment)].Add(elem);
+		}
+	}
+
 
 	[PerformanceLogHook]
 	private void FillGameRoots() {
@@ -801,6 +814,11 @@ public class VirtualMachineReader {
 			_vm.GetElement<Quest>(raw.Id).FillFromRawData(raw, _vm);
 	}
 
+	private void FillUserComments() {
+		foreach (var raw in _executor.UserComments)
+			_vm.GetElement<UserComment>(raw.Id).FillFromRawData(raw, _vm);
+	}
+
 	[PerformanceLogHook]
 	private void FillFromRawData() {
 		FillGameRoots();
@@ -840,7 +858,10 @@ public class VirtualMachineReader {
 		FillMindMapNodes();
 		FillMindMapNodeContents();
 		FillSamples();
-		
+
+		// Last: comments point at any element (and at each other), so everything must exist first.
+		FillUserComments();
+
 		Logger.Log(LogLevel.Info,
 			$"ParameterSource branch coverage: \n" +
 			$"{HitTracker.ReportText()}");
