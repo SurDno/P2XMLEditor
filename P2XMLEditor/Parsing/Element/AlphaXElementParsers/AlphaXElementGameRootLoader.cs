@@ -52,14 +52,18 @@ public class AlphaXElementGameRootLoader : IParser<RawGameRootData> {
 				BaseToEngineGuidsTable = ParseBaseToEngineGuids(element),
 				HierarchyScenesStructure = ParseScenesStructure(element),
 				HierarchyEngineGuidsTable = ParseDemoList(element, "HierarchyEngineGuidsTable").ToArray(),
-				WorldObjectSaveOptimizeMode = element.Element("WorldObjectSaveOptimizeMode")?.Let(ParseBool) ?? false
+				WorldObjectSaveOptimizeMode = element.Element("WorldObjectSaveOptimizeMode")?.Let(ParseBool) ?? false,
+				CustomTypeIds = element.Element("CustomTypes.List") != null ? ParseDemoList(element, "CustomTypes").ToArray() : null,
+				SaveToXMLTime = element.Element("SaveToXMLTime")?.Value,
+				CacheInfo = element.Element("CacheInfo.List") != null ? ParseDemoList(element, "CacheInfo").ToArray() : null,
+				GameTextObjectIds = element.Element("GameTextObjects.List") != null ? ParseDemoList(element, "GameTextObjects").ToArray() : null
 			};
 
 			raws.Add(raw);
 		}
 	}
 
-	private static Dictionary<string, string> ParseBaseToEngineGuids(XElement element) {
+	internal static Dictionary<string, string> ParseBaseToEngineGuids(XElement element) {
 		var table = new Dictionary<string, string>();
 		foreach (var value in ParseDemoList(element, "BaseToEngineGuidsTable")) {
 			var split = value.IndexOf('_');
@@ -72,7 +76,7 @@ public class AlphaXElementGameRootLoader : IParser<RawGameRootData> {
 	private const string SceneSeparator = "&SCENE&INFO&";
 	private const string MountPrefix = "Mounting_";
 
-	private static Dictionary<ulong, Dictionary<ChildContainerType, ulong[]>> ParseScenesStructure(XElement element) {
+	internal static Dictionary<ulong, Dictionary<ChildContainerType, ulong[]>> ParseScenesStructure(XElement element) {
 		var structure = new Dictionary<ulong, Dictionary<ChildContainerType, ulong[]>>();
 		var raw = element.Element("HierarchyScenesStructure")?.Value;
 		if (string.IsNullOrEmpty(raw)) return structure;

@@ -28,6 +28,12 @@ public class GameRoot(ulong id) : ParameterHolder(id), IFiller<RawGameRootData> 
 	public List<string> HierarchyEngineGuidsTable { get; set; }
 	public bool WorldObjectSaveOptimizeMode { get; set; }
 
+	// Demo/Alpha-only editor fields, preserved verbatim for roundtrip (null when absent).
+	public string[]? CustomTypeIds { get; set; }
+	public string? SaveToXMLTime { get; set; }
+	public string[]? CacheInfo { get; set; }
+	public string[]? GameTextObjectIds { get; set; }
+
 
 	public void FillFromRawData(RawGameRootData data, VirtualMachine vm) {
 		FunctionalComponents = data.FunctionalComponentIds.Select(vm.GetElement<FunctionalComponent>).ToList();
@@ -45,6 +51,10 @@ public class GameRoot(ulong id) : ParameterHolder(id), IFiller<RawGameRootData> 
 		HierarchyScenesStructure = data.HierarchyScenesStructure;
 		HierarchyEngineGuidsTable = data.HierarchyEngineGuidsTable.ToList();
 		WorldObjectSaveOptimizeMode = data.WorldObjectSaveOptimizeMode;
+		CustomTypeIds = data.CustomTypeIds;
+		SaveToXMLTime = data.SaveToXMLTime;
+		CacheInfo = data.CacheInfo;
+		GameTextObjectIds = data.GameTextObjectIds;
 	}
 	
 }

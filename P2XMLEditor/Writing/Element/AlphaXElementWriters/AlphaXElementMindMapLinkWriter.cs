@@ -15,6 +15,7 @@ public class AlphaXElementMindMapLinkWriter : IAlphaXElementWriter<MindMapLink> 
 			new XElement("Source", element.Source.Id),
 			new XElement("Destination", element.Destination.Id),
 			new XElement("Enabled", "True"),
+			element.Name != null ? new XElement("Name", element.Name) : null,
 			new XElement("Parent", element.Parent.Id),
 			CreateGuidElement(element.Id)
 		);

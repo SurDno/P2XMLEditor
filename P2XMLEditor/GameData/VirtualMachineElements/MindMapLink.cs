@@ -15,6 +15,7 @@ public class MindMapLink(ulong id) : VmElement(id), IFiller<RawMindMapLinkData>,
 	public MindMap Parent { get; set; }
 	public MindMapNode Source { get; set; }
 	public MindMapNode Destination { get; set; }
+	public string? Name { get; set; } // Alpha-only, verbatim (null when absent)
 
 
 	
@@ -22,6 +23,7 @@ public class MindMapLink(ulong id) : VmElement(id), IFiller<RawMindMapLinkData>,
 		Parent = vm.GetElement<MindMap>(data.ParentId);
 		Source = vm.GetElement<MindMapNode>(data.SourceId);
 		Destination = vm.GetElement<MindMapNode>(data.DestinationId);
+		Name = data.Name;
 	}
 
 	public static MindMapLink New(VirtualMachine vm, ulong id, VmElement parent) {

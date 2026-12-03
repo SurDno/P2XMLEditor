@@ -19,6 +19,7 @@ public struct RawMindMapNodeData {
 	public string Name;
 	public ulong ParentId;
 	public string? CommentsList; // Demo/Alpha: inner XML of Comments.List; "" when present but empty
+	public string? Owner; // Alpha-only, verbatim (null when absent)
 
 	public override int GetHashCode() => Id.GetHashCode();
 }
