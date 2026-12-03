@@ -25,6 +25,7 @@ public class DemoXElementEventWriter : IDemoXElementWriter<Event> {
 
 		if (!settings.RemoveDefaultValueTypes || !element.Repeated) obj.Add(CreateDemoBoolElement("Repeated", element.Repeated));
 
+		obj.Add(CreateDemoStringElement("GameTimeContext", element.GameTimeContext));
 		obj.Add(CreateDemoStringElement("Name", element.Name));
 		obj.Add(new XElement("Parent", element.Parent.Id));
 

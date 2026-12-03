@@ -29,6 +29,7 @@ public class XmlReaderEventLoader : IParser<RawEventData> {
 				ConditionId = xr.Name == "Condition" ? xr.GetULongValueAndAdvance() : null,
 				ChangeTo = xr.Name == "ChangeTo" ? xr.GetBoolValueAndAdvance() : true,
 				Repeated = xr.Name == "Repeated" ? xr.GetBoolValueAndAdvance() : true,
+				GameTimeContext = xr.Name == "GameTimeContext" ? xr.GetStringValueAndAdvance() : null,
 				MessagesInfo = xr.Name == "MessagesInfo" ? ReadMessages(xr) : null,
 				Name = xr.GetStringValueAndAdvance(),
 				ParentId = xr.GetULongValueAndAdvance()
