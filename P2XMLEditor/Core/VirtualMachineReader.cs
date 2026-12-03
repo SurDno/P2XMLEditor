@@ -876,20 +876,34 @@ public class VirtualMachineReader {
 			return;
 		_vm.HasLocalizationsFolder = true;
 
+		// Languages already known here came from inline language_strings.Dict (demo). A file whose name
+		// is not one of them (Sandbox's france/japan) is kept file-only: registering it would make the
+		// GameString writers emit an extra empty element for it in every inline dict. With no inline
+		// languages at all (release) every file is a language.
+		var registerAll = _vm.Languages.Count == 0;
+		foreach (var gs in _vm.GetElementsByType<GameString>())
+			_vm.LocalizationLoadedIds.Add(gs.Id);
+
 		foreach (var file in Directory.GetFiles(dir, "*.txt")) {
 			var lang = Path.GetFileNameWithoutExtension(file);
-			_vm.AddLanguage(lang);
+			if (registerAll) _vm.AddLanguage(lang);
+			var lines = new List<LocalizationLine>();
+			_vm.LocalizationFileLines[lang] = lines;
 
 			foreach (var line in File.ReadLines(file)) {
 				var idx = line.IndexOf(' ');
-				if (idx <= 0) continue;
-
-				var id = ulong.Parse(line[..idx]);
+				if (idx <= 0 || !ulong.TryParse(line[..idx], out var id)) {
+					lines.Add(new LocalizationLine(0, line));
+					continue;
+				}
 				var value = line[(idx + 1)..];
 
-				if (_vm.ElementsById.TryGetValue(id, out var elem) &&
-					elem is GameString gs)
+				if (_vm.ElementsById.TryGetValue(id, out var elem) && elem is GameString gs) {
 					gs.SetText(value, lang);
+					lines.Add(new LocalizationLine(id, null));
+				} else {
+					lines.Add(new LocalizationLine(id, line));
+				}
 			}
 		}
 	}

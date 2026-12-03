@@ -62,6 +62,13 @@ public class VirtualMachine {
 	/// <summary>True when the VM was loaded from a directory carrying a Localizations/ folder
 	/// (always for release, also for the demo VMs, which keep it next to the inline texts).</summary>
 	public bool HasLocalizationsFolder { get; set; }
+	/// <summary>Per Localizations/&lt;lang&gt;.txt file as loaded: every line in original order. An entry with
+	/// <c>Verbatim == null</c> was a GameString of this VM (its text is re-read from the GameString on save);
+	/// otherwise the id was foreign to this VM and the raw line is kept as-is.</summary>
+	public Dictionary<string, List<LocalizationLine>> LocalizationFileLines { get; } = new();
+	/// <summary>GameString ids that existed when the Localizations folder was read; GameStrings created
+	/// later are the ones appended to each file on save.</summary>
+	public HashSet<ulong> LocalizationLoadedIds { get; } = [];
 
 	// fast access cache
 	private Dictionary<string, Message>? _messageIndex;
@@ -225,3 +232,5 @@ public class VirtualMachine {
 		return map;
 	}
 }
+
+public readonly record struct LocalizationLine(ulong Id, string? Verbatim);

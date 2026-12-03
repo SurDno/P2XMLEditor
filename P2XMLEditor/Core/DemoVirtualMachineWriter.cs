@@ -107,7 +107,7 @@ public class DemoVirtualMachineWriter(string vmPath, VirtualMachine virtualMachi
 	/// </summary>
 	protected override void SaveLocalizations(WriterSettings settings) {
 		if (!Vm.HasLocalizationsFolder) return;
-		WriteLocalizationsFolder(Vm.GetElementsByType<GameString>(), "\n");
+		WriteLocalizationsFolderPreservingLayout(Vm.GetElementsByType<GameString>(), "\n");
 	}
 
 	/// <summary>
