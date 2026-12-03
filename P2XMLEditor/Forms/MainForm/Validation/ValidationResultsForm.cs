@@ -59,6 +59,18 @@ public sealed class ValidationResultsForm : Form {
 		_list.Columns.Add("Element", 300);
 		_list.Columns.Add("Message", 420);
 		_list.DoubleClick += List_DoubleClick;
+		var applyFix = new ToolStripMenuItem("Apply fix");
+		applyFix.Click += (_, _) => ApplyFix();
+		_list.ContextMenuStrip = new ContextMenuStrip();
+		_list.ContextMenuStrip.Items.Add(applyFix);
+		_list.ContextMenuStrip.Opening += (_, args) => {
+			var fixable = _list.SelectedItems.Count > 0
+				&& _list.SelectedItems[0].Tag is ValidationIssue { Fix: not null };
+			applyFix.Enabled = fixable;
+			applyFix.Text = fixable && _list.SelectedItems[0].Tag is ValidationIssue { FixLabel: { } label }
+				? $"Apply fix: {label}"
+				: "Apply fix";
+		};
 
 		Controls.Add(_list);
 		Controls.Add(top);
@@ -93,6 +105,27 @@ public sealed class ValidationResultsForm : Form {
 		var name = VmElementPicker.Describe(issue.Element, _vm);
 		var head = $"{issue.Element.GetType().Name} {issue.Element.Id}";
 		return string.IsNullOrEmpty(name) ? head : $"{head} {name}";
+	}
+
+	/// <summary>
+	/// Runs the selected issue's quick-fix, refreshes the open tabs the way editors do after a
+	/// structural change (there is no undo history to record into), then re-validates.
+	/// </summary>
+	private void ApplyFix() {
+		if (_list.SelectedItems.Count == 0 || _list.SelectedItems[0].Tag is not ValidationIssue { Fix: { } fix }) return;
+		try {
+			fix(_vm);
+		} catch (Exception ex) {
+			MessageBox.Show(this, $"Fix failed: {ex.Message}", "Apply fix", MessageBoxButtons.OK, MessageBoxIcon.Error);
+		}
+		_mainForm.RefreshLoadedTabs();
+		var fresh = VmValidator.RunAll(_vm)
+			.OrderByDescending(i => i.Severity)
+			.ThenBy(i => i.Check, StringComparer.Ordinal)
+			.ToList();
+		_issues.Clear();
+		_issues.AddRange(fresh);
+		Populate();
 	}
 
 	private void List_DoubleClick(object? sender, EventArgs e) {

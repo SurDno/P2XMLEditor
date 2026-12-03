@@ -64,8 +64,23 @@ public class ChildOrderIndexCheck : VmCheck {
 		for (var i = 0; i < orders.Count - 1; i++) {
 			if (orders[i] >= orders[i + 1])
 				return Error(owner,
-					$"Invalid {what} ordering: OrderIndex at position {i} ({orders[i]}) is not less than at position {i + 1} ({orders[i + 1]}); order indexes [{string.Join(", ", orders)}] must strictly increase in list order.");
+					$"Invalid {what} ordering: OrderIndex at position {i} ({orders[i]}) is not less than at position {i + 1} ({orders[i + 1]}); order indexes [{string.Join(", ", orders)}] must strictly increase in list order.") with {
+					FixLabel = $"Renumber {what} OrderIndex 0..{children.Count - 1} in list order",
+					Fix = _ => Renumber(children)
+				};
 		}
 		return null;
+	}
+
+	private static void Renumber(List<VmElement> children) {
+		for (var i = 0; i < children.Count; i++) {
+			switch (children[i]) {
+				case Condition c: c.OrderIndex = (byte)i; break;
+				case PartCondition p: p.OrderIndex = i; break;
+				case Action a: a.OrderIndex = i; break;
+				case ActionLine l: l.OrderIndex = i; break;
+				case Reply r: r.OrderIndex = i; break;
+			}
+		}
 	}
 }

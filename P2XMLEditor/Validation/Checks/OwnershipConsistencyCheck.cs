@@ -34,13 +34,19 @@ public sealed class OwnershipConsistencyCheck : VmCheck {
 				};
 				if (parent != graph)
 					yield return Warning(node, $"'{GraphTopology.NameOf(node)}' is listed in the states of "
-						+ $"'{GraphTopology.NameOf(graph)}' but its Parent is '{Describe(parent)}'.");
+						+ $"'{GraphTopology.NameOf(graph)}' but its Parent is '{Describe(parent)}'.") with {
+						FixLabel = $"Set Parent to '{GraphTopology.NameOf(graph)}'",
+						Fix = _ => SetGraphParent(node, graph)
+					};
 			}
 			foreach (var link in graph.EventLinks ?? []) {
 				if (link == null) continue;
 				if (link.Parent.Element != graph)
 					yield return Warning(link, $"Link '{link.Name}' is listed in the event links of "
-						+ $"'{GraphTopology.NameOf(graph)}' but its Parent is '{Describe(link.Parent.Element)}'.");
+						+ $"'{GraphTopology.NameOf(graph)}' but its Parent is '{Describe(link.Parent.Element)}'.") with {
+						FixLabel = $"Set Parent to '{GraphTopology.NameOf(graph)}'",
+						Fix = _ => link.Parent = new(graph)
+					};
 			}
 		}
 
@@ -49,19 +55,28 @@ public sealed class OwnershipConsistencyCheck : VmCheck {
 				if (child == null || child is IPlaceholder) continue;
 				if (child.Parent != holder)
 					yield return Warning(child, $"'{child.Name}' is a child object of '{holder.Name}' "
-						+ $"but its Parent is '{Describe(child.Parent)}'.");
+						+ $"but its Parent is '{Describe(child.Parent)}'.") with {
+						FixLabel = $"Set Parent to '{holder.Name}'",
+						Fix = _ => child.Parent = holder
+					};
 			}
 			foreach (var component in holder.FunctionalComponents ?? []) {
 				if (component == null) continue;
 				if (component.Parent != holder)
 					yield return Warning(component, $"Component '{component.Name}' is listed by '{holder.Name}' "
-						+ $"but its Parent is '{Describe(component.Parent)}'.");
+						+ $"but its Parent is '{Describe(component.Parent)}'.") with {
+						FixLabel = $"Set Parent to '{holder.Name}'",
+						Fix = _ => component.Parent = holder
+					};
 			}
 			foreach (var ev in holder.Events ?? []) {
 				if (ev == null) continue;
 				if (ev.Parent.Element != holder)
 					yield return Warning(ev, $"Event '{ev.Name}' is listed by '{holder.Name}' "
-						+ $"but its Parent is '{Describe(ev.Parent.Element)}'.");
+						+ $"but its Parent is '{Describe(ev.Parent.Element)}'.") with {
+						FixLabel = $"Set Parent to '{holder.Name}'",
+						Fix = _ => ev.Parent = new(holder)
+					};
 			}
 
 			// Owner of every graph node reachable from the root event graph.
@@ -74,7 +89,10 @@ public sealed class OwnershipConsistencyCheck : VmCheck {
 				if (node is IPlaceholder || !seen.Add(node)) continue;
 				if (node is IGraphElement ge && ge.Owner != holder)
 					yield return Warning(node, $"'{GraphTopology.NameOf(node)}' belongs to the event graph of "
-						+ $"'{holder.Name}' but its Owner is '{Describe(ge.Owner)}'.");
+						+ $"'{holder.Name}' but its Owner is '{Describe(ge.Owner)}'.") with {
+						FixLabel = $"Set Owner to '{holder.Name}'",
+						Fix = _ => ge.Owner = holder
+					};
 				if (node is Graph g)
 					foreach (var s in g.States ?? [])
 						if (s.Element != null) stack.Push(s.Element);
@@ -86,7 +104,10 @@ public sealed class OwnershipConsistencyCheck : VmCheck {
 				if (ev == null) continue;
 				if (ev.Parent.Element != component)
 					yield return Warning(ev, $"Event '{ev.Name}' is listed by component '{component.Name}' "
-						+ $"but its Parent is '{Describe(ev.Parent.Element)}'.");
+						+ $"but its Parent is '{Describe(ev.Parent.Element)}'.") with {
+						FixLabel = $"Set Parent to '{component.Name}'",
+						Fix = _ => ev.Parent = new(component)
+					};
 			}
 		}
 
@@ -96,10 +117,21 @@ public sealed class OwnershipConsistencyCheck : VmCheck {
 				if (point != null) listers[point] = listers.GetValueOrDefault(point) + 1;
 		foreach (var point in all.OfType<EntryPoint>()) {
 			var count = listers.GetValueOrDefault(point);
-			if (count != 1)
-				yield return Warning(point, count == 0
-					? $"Entry point '{point.Name}' is not listed by any node."
-					: $"Entry point '{point.Name}' is listed by {count} nodes.");
+			if (count == 0)
+				yield return Warning(point, $"Entry point '{point.Name}' is not listed by any node.") with {
+					FixLabel = "Remove the unlisted entry point",
+					Fix = v => { if (v.ElementsById.ContainsKey(point.Id)) v.RemoveElement(point); }
+				};
+			else if (count != 1)
+				yield return Warning(point, $"Entry point '{point.Name}' is listed by {count} nodes.");
+		}
+	}
+
+	private static void SetGraphParent(VmElement node, Graph graph) {
+		switch (node) {
+			case State s: s.Parent = graph; break;
+			case Graph g: g.Parent = new(graph); break;
+			case Branch b: b.Parent = new(graph); break;
 		}
 	}
 
