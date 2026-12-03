@@ -10,6 +10,7 @@ public struct RawActionLineData {
 	public string? LoopInfoStart;
 	public string? LoopInfoEnd;
 	public bool LoopInfoRandom;
+	public string[]? LineInfo;
 	public string Name;
 	public ulong LocalContextId;
 	public int OrderIndex;
