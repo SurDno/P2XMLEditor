@@ -27,7 +27,7 @@ public sealed class CombinationDataCheck : VmCheck {
 		// Edges between combination holders for cycle detection (inner combinations).
 		var edges = new Dictionary<ParameterHolder, List<ParameterHolder>>();
 
-		foreach (var holder in vm.GetElementsByType<ParameterHolder>()) {
+		foreach (var holder in vm.AllElements().OfType<ParameterHolder>()) {
 			if (holder is IPlaceholder || holder.StandartParams == null) continue;
 			if (!holder.StandartParams.TryGetValue(CombinationHelper.CombinationKey, out var param)) continue;
 

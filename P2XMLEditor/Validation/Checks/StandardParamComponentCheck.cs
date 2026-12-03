@@ -25,7 +25,7 @@ public sealed class StandardParamComponentCheck : VmCheck {
 	public override IEnumerable<ValidationIssue> Run(VirtualMachine vm) {
 		var knownComponents = new HashSet<string>(ComponentPropertyRegistry.Components);
 
-		foreach (var holder in vm.GetElementsByType<ParameterHolder>().ToList()) {
+		foreach (var holder in vm.AllElements().OfType<ParameterHolder>().ToList()) {
 			if (holder is IPlaceholder || holder.StandartParams is not { Count: > 0 }) continue;
 			var components = ActionScope.ComponentsOf(holder, vm);
 

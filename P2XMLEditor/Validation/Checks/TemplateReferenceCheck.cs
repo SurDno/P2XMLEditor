@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using P2XMLEditor.Core;
@@ -23,7 +24,7 @@ public sealed class TemplateReferenceCheck : VmCheck {
 			yield break;
 		}
 
-		foreach (var obj in vm.GetElementsByType<GameObject>()) {
+		foreach (var obj in vm.AllElements().OfType<GameObject>()) {
 			if (IsUnresolved(templates, obj.EngineTemplateId))
 				yield return Warning(obj, $"EngineTemplateID '{obj.EngineTemplateId}' does not match any loaded template (engine: \"Template with guid ... not found\").");
 			if (IsUnresolved(templates, obj.EngineBaseTemplateId))
