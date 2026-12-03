@@ -20,6 +20,13 @@ public class FunctionalComponent(ulong id) : VmElement(id), IFiller<RawFunctiona
 	public string Name { get; set; }
 	public ParameterHolder Parent { get; set; }
 
+	// Demo/Alpha-only editor fields, preserved verbatim for roundtrip (null when absent).
+	public string? Required { get; set; }
+	public string? Enabled { get; set; }
+	public string? ObjectType { get; set; }
+	public string? EngineData { get; set; }
+	public string? UsingConditions { get; set; }
+
 
 	public void FillFromRawData(RawFunctionalComponentData data, VirtualMachine vm) {
 		Events = [];
@@ -30,6 +37,11 @@ public class FunctionalComponent(ulong id) : VmElement(id), IFiller<RawFunctiona
 		Main = data.Main;
 		LoadPriority = data.LoadPriority;
 		Name = data.Name;
+		Required = data.Required;
+		Enabled = data.Enabled;
+		ObjectType = data.ObjectType;
+		EngineData = data.EngineData;
+		UsingConditions = data.UsingConditions;
 		Parent = vm.GetElement<ParameterHolder>(data.ParentId);
 	}
 
