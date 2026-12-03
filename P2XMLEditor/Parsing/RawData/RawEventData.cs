@@ -15,6 +15,7 @@ public struct RawEventData {
 	public string Name;
 	public ulong ParentId;
 	public ulong? ConditionId;
+	public string? GameTimeContext;
 
 	public override int GetHashCode() => Id.GetHashCode();
 }

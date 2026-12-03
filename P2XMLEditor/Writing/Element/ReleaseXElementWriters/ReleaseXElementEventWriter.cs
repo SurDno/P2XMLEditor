@@ -28,6 +28,8 @@ public class ReleaseXElementEventWriter : IReleaseXElementWriter<Event> {
 			xElement.Add(CreateBoolElement("ChangeTo", element.ChangeTo));
 		if (!settings.RemoveDefaultValueTypes || !element.Repeated)
 			xElement.Add(CreateBoolElement("Repeated", element.Repeated));
+		if (element.GameTimeContext != null)
+			xElement.Add(new XElement("GameTimeContext", element.GameTimeContext));
 		if (element.MessagesToWrite.Count > 0) {
 			xElement.Add(new XElement("MessagesInfo",
 				new XAttribute("count", element.MessagesToWrite.Count),

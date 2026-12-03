@@ -47,6 +47,7 @@ public class AlphaXElementEventLoader : IParser<RawEventData> {
 					ulong.Parse(element.Element("EventParameter")!.Value) : null,
 				ConditionId = element.Element("Condition") != null ?
 					ulong.Parse(element.Element("Condition")!.Value) : null,
+				GameTimeContext = element.Element("GameTimeContext")?.Value,
 				MessagesInfo = messagesInfo.Count > 0 ? messagesInfo.ToArray() : null
 			};
 

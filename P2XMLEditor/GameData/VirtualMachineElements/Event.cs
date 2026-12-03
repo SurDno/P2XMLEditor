@@ -28,6 +28,7 @@ public class Event(ulong id) : VmElement(id), IFiller<RawEventData> {
 	public VmEither<Blueprint, Quest, FunctionalComponent, Character, GameRoot> Parent { get; set; }
 	public Parameter? EventParameter { get; set; }
 	public Condition? Condition { get; set; }
+	public string? GameTimeContext { get; set; }
 	
 	public List<Message> Messages { get; set; } = [];
 	public (string Name, string Type)[]? RawMessagesInfo { get; set; } // for manual = false evts
@@ -42,6 +43,7 @@ public class Event(ulong id) : VmElement(id), IFiller<RawEventData> {
 		ChangeTo = data.ChangeTo;
 		Repeated = data.Repeated;
 		Name = data.Name;
+		GameTimeContext = data.GameTimeContext;
 		Parent = vm.GetElement<Blueprint, Quest, FunctionalComponent, Character, GameRoot>(data.ParentId);
 		EventParameter = data.EventParameterId.HasValue ? 
 			vm.GetElement<Parameter>(data.EventParameterId.Value) : null;

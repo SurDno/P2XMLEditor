@@ -175,6 +175,7 @@ public static class DomainReferenceFinder {
                 if (evt.Parent.Element != null) yield return evt.Parent.Element;
                 if (evt.EventParameter != null) yield return evt.EventParameter;
                 if (evt.Condition != null) yield return evt.Condition;
+                foreach (var x in IdTargets(new[] { evt.GameTimeContext }, vm)) yield return x;
                 break;
 
             case Condition cond:
