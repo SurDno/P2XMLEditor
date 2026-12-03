@@ -29,6 +29,7 @@ public class AlphaXElementReplyWriter : IAlphaXElementWriter<Reply> {
 
 		obj.Add(
 			new XElement("OrderIndex", element.OrderIndex),
+			Helper.InnerXmlHelper.CreateInnerListElement("Comments", element.CommentsList),
 			new XElement("Parent", element.Parent.Id),
 			CreateGuidElement(element.Id)
 		);

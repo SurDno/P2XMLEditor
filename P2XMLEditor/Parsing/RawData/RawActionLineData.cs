@@ -13,6 +13,7 @@ public struct RawActionLineData {
 	public string Name;
 	public ulong LocalContextId;
 	public int OrderIndex;
+	public string? CommentsList; // Demo/Alpha: inner XML of Comments.List; "" when present but empty
 
 	public override int GetHashCode() => Id.GetHashCode();
 }

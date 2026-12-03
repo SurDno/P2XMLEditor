@@ -52,6 +52,7 @@ public class AlphaXElementGraphLoader : IParser<RawGraphData> {
 				SubstituteGraphId = element.Element("SubstituteGraph") != null ?
 					ulong.Parse(element.Element("SubstituteGraph")!.Value) : null
 			};
+			raw.CommentsList = Helper.InnerXmlHelper.ReadInnerList(element, "Comments");
 
 			raws.Add(raw);
 		}

@@ -46,7 +46,11 @@ public class MindMapNode(ulong id) : VmElement(id), IFiller<RawMindMapNodeData>,
 		return node;
 	}
 	
+	// Demo/Alpha-only: Comments.List inner XML, preserved verbatim for roundtrip (null when absent).
+	public string? CommentsList { get; set; }
+
 	public void FillFromRawData(RawMindMapNodeData data, VirtualMachine vm) {
+		CommentsList = data.CommentsList;
 		Name = data.Name;
 		Parent = vm.GetElement<MindMap>(data.ParentId);
 		LogicMapNodeType = data.LogicMapNodeType;

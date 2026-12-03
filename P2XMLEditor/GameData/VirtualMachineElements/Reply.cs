@@ -24,7 +24,11 @@ public class Reply(ulong id) : VmElement(id), IFiller<RawReplyData> {
 	public int OrderIndex { get; set; }
 	public Speech Parent { get; set; }
 	
+	// Demo/Alpha-only: Comments.List inner XML, preserved verbatim for roundtrip (null when absent).
+	public string? CommentsList { get; set; }
+
 	public void FillFromRawData(RawReplyData data, VirtualMachine vm) {
+		CommentsList = data.CommentsList;
 		Name = data.Name;
 		Text = vm.GetElement<GameString>(data.TextId);
 		OnlyOnce = data.OnlyOnce;

@@ -32,6 +32,7 @@ public class AlphaXElementActionLineLoader : IParser<RawActionLineData> {
 				LocalContextId = ulong.Parse(element.Element("LocalContext")!.Value),
 				OrderIndex = int.Parse(element.Element("OrderIndex")!.Value)
 			};
+			raw.CommentsList = Helper.InnerXmlHelper.ReadInnerList(element, "Comments");
 
 			var loopInfo = element.Element("ActionLoopInfo");
 			if (loopInfo != null) {

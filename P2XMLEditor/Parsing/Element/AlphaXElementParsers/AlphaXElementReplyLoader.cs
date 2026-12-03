@@ -42,6 +42,7 @@ public class AlphaXElementReplyLoader : IParser<RawReplyData> {
 				OrderIndex = int.Parse(element.Element("OrderIndex")!.Value),
 				ParentId = ulong.Parse(element.Element("Parent")!.Value)
 			};
+			raw.CommentsList = Helper.InnerXmlHelper.ReadInnerList(element, "Comments");
 
 			raws.Add(raw);
 		}

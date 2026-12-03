@@ -16,6 +16,7 @@ public struct RawGraphData {
 	public (int X, int Y)? GraphPosition;
 	public string Name;
 	public ulong ParentId;
+	public string? CommentsList; // Demo/Alpha: inner XML of Comments.List; "" when present but empty
 
 	public override int GetHashCode() => Id.GetHashCode();
 }
