@@ -12,11 +12,15 @@ public class AlphaXElementTalkingWriter : IAlphaXElementWriter<Talking> {
 	public XElement ToXml(Talking element, WriterSettings settings) {
 		var obj = new XElement("object");
 
+		if (element.SpeechIndexMax != null) obj.Add(new XElement("SpeechIndexMax", element.SpeechIndexMax));
 		obj.Add(
 			CreateDemoListElementAsLong("States", element.States.Select(s => s.Id)),
 			CreateDemoListElementAsLong("EventLinks", element.EventLinks.Select(l => l.Id)),
-			CreateDemoListElementAsLong("EntryPoints", element.EntryPoints.Select(e => e.Id))
+			new XElement("GraphType", "GRAPH_TYPE_TALKING")
 		);
+		if (element.InputParamsInfo != null) obj.Add(new XElement("InputParamsInfo", element.InputParamsInfo));
+		if (element.NotifyUsersInfo != null) obj.Add(CreateDemoListElement("NotifyUsersInfo", element.NotifyUsersInfo));
+		obj.Add(CreateDemoListElementAsLong("EntryPoints", element.EntryPoints.Select(e => e.Id)));
 
 		if (!settings.RemoveDefaultValueTypes || element.IgnoreBlock) obj.Add(CreateDemoBoolElement("IgnoreBlock", element.IgnoreBlock));
 
@@ -25,6 +29,7 @@ public class AlphaXElementTalkingWriter : IAlphaXElementWriter<Talking> {
 
 		if (element.InputLinks?.Any() == true)
 			obj.Add(CreateDemoListElementAsLong("InputLinks", element.InputLinks.Select(l => l.Id)));
+		if (element.OutputLinkIds != null) obj.Add(CreateDemoListElementAsLong("OutputLinks", element.OutputLinkIds));
 
 		if (!settings.RemoveDefaultValueTypes || element.Initial) obj.Add(CreateDemoBoolElement("Initial", element.Initial));
 

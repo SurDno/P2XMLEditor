@@ -24,6 +24,11 @@ public class Talking(ulong id) : VmElement(id), IFiller<RawTalkingData> {
 	public (int X, int Y)? GraphPosition { get; set; }
 	public string Name { get; set; }
 	public Graph Parent { get; set; }
+	// Demo/Alpha-only tags, carried verbatim for round-tripping; null when absent.
+	public string? SpeechIndexMax { get; set; }
+	public string? InputParamsInfo { get; set; }
+	public string[]? NotifyUsersInfo { get; set; }
+	public ulong[]? OutputLinkIds { get; set; }
 	
 	public void FillFromRawData(RawTalkingData data, VirtualMachine vm) {
 		States = data.StateIds.Select(vm.GetElement<Branch, Speech, State>).ToList();
@@ -42,6 +47,10 @@ public class Talking(ulong id) : VmElement(id), IFiller<RawTalkingData> {
 		GraphPosition = data.GraphPosition;
 		Name = data.Name;
 		Parent = vm.GetElement<Graph>(data.ParentId);
+		SpeechIndexMax = data.SpeechIndexMax;
+		InputParamsInfo = data.InputParamsInfo;
+		NotifyUsersInfo = data.NotifyUsersInfo;
+		OutputLinkIds = data.OutputLinkIds;
 	}
 	
 	public override bool IsOrphaned() => Parent.States.All(r => r.Element != this);

@@ -32,6 +32,10 @@ public class Graph(ulong id) : VmElement(id), IFiller<RawGraphData>, IGraphEleme
 	public string Name { get; set; }
 	public bool IgnoreBlock { get; set; }
 	public bool Initial { get; set; }
+	// Demo/Alpha-only tags, carried verbatim for round-tripping; null when absent.
+	public string? InputParamsInfoText { get; set; }
+	public string[]? NotifyUsersInfo { get; set; }
+	public string? ParentFolder { get; set; }
 	
 	public void FillFromRawData(RawGraphData data, VirtualMachine vm) {
 		States = data.StateIds?.Select(vm.GetElement<State, Graph, Branch, Talking>).ToList() ?? [];
@@ -47,6 +51,9 @@ public class Graph(ulong id) : VmElement(id), IFiller<RawGraphData>, IGraphEleme
 		GraphPosition = data.GraphPosition;
 		Name = data.Name;
 		Parent = vm.GetElement<ParameterHolder, Graph>(data.ParentId);
+		InputParamsInfoText = data.InputParamsInfoText;
+		NotifyUsersInfo = data.NotifyUsersInfo;
+		ParentFolder = data.ParentFolder;
 		if (data.SubstituteGraphId.HasValue)
 			SubstituteGraph = vm.GetNullableElement<Graph, Talking, GraphPlaceholder>(data.SubstituteGraphId.Value) ?? 
 				new(vm.Register(new GraphPlaceholder(data.SubstituteGraphId.Value)));

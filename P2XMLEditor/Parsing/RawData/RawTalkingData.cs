@@ -12,6 +12,11 @@ public struct RawTalkingData {
 	public (int X, int Y)? GraphPosition;
 	public string Name;
 	public ulong ParentId;
+	// Demo/Alpha-only tags, carried verbatim; null when the element is absent.
+	public string? SpeechIndexMax;
+	public string? InputParamsInfo;
+	public string[]? NotifyUsersInfo;
+	public ulong[]? OutputLinkIds;
 
 	public override int GetHashCode() => Id.GetHashCode();
 }
