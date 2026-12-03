@@ -73,7 +73,16 @@ public static class FunctionSlotOverrides {
 		[("GameComponent.SetCustomTagsDistribution", "Component")] = new(SlotValueForm.ComponentName),
 		[("GameComponent.ProcessCustomVarGroupObjectAction", "ActionName")] = new(SlotValueForm.ComponentName),
 		[("GameComponent.SetCustomGroupObjectStatuses", "FuncComponentName")] = new(SlotValueForm.ComponentName),
-		[("GameComponent.SetCustomVarGroupObjectStatuses", "StatusName")] = new(SlotValueForm.ComponentName)
+		[("GameComponent.SetCustomVarGroupObjectStatuses", "StatusName")] = new(SlotValueForm.ComponentName),
+
+		// Template-by-name: GlobalMarketManager splits these on ';' and keys its trade price
+		// table by each storable template's name, falling back to "Pathologic" — the same
+		// convention as Market.SetMultiStorables*. Corpus: SetBaseItemTradePrices 223/223 names
+		// are Storable objects (Sandbox 156, MarbleNest 67); SetBaseItemTradePriceFactors 1398 of
+		// 1399 (the other is "Pathologic"). SetItemStackCount is unused but takes the same list.
+		[("GlobalMarketManager.SetBaseItemTradePrices", "ItemEntity")] = new(SlotValueForm.Name, VmComponent.Storable),
+		[("GlobalMarketManager.SetBaseItemTradePriceFactors", "ItemEntity")] = new(SlotValueForm.Name, VmComponent.Storable),
+		[("GlobalMarketManager.SetItemStackCount", "ItemTemplatesNames")] = new(SlotValueForm.Name, VmComponent.Storable)
 	};
 
 	public static SlotConstraint? For(string functionName, string slotName) =>
