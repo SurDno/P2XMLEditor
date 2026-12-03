@@ -16,6 +16,11 @@ public class ActionLine(ulong id) : VmElement(id), IFiller<RawActionLineData>, I
 	public List<VmEither<Action, ActionLine>>? Actions { get; set; }
 	public ActionLineType ActionLineType { get; set; }
 	public ActionLoopInfo? LoopInfo { get; set; }
+	/// <summary>
+	/// Demo/Alpha ActionLineInfo.List values, carried verbatim (loop bounds, market/inventory
+	/// operations, ...). Null when the source had no such list.
+	/// </summary>
+	public List<string>? LineInfo { get; set; }
 	public string Name { get; set; }
 	public VmEither<State, Graph, Branch, Talking, Speech> LocalContext { get; set; }
 	public int OrderIndex { get; set; }
@@ -25,6 +30,7 @@ public class ActionLine(ulong id) : VmElement(id), IFiller<RawActionLineData>, I
 			foreach (var actionId in data.ActionIds)
 				Actions.Add(vm.GetElement<Action,ActionLine>(actionId));
 		ActionLineType = data.ActionLineType;
+		LineInfo = data.LineInfo?.ToList();
 		if (!string.IsNullOrEmpty(data.LoopInfoName) || !string.IsNullOrEmpty(data.LoopInfoStart) || !string.IsNullOrEmpty(data.LoopInfoEnd) || data.LoopInfoRandom) {
 			LoopInfo = new ActionLoopInfo(
 				ParameterSource.Create(data.LoopInfoName ?? "", vm),

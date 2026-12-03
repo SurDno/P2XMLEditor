@@ -20,6 +20,13 @@ public class DemoXElementActionLineWriter : IDemoXElementWriter<ActionLine> {
 
 		obj.Add(new XElement("ActionLineType", element.ActionLineType.Serialize()));
 
+		// ActionLineInfo.List sits between ActionLineType and ActionLoopInfo on every line: the
+		// carried values, else the loop bounds for a loop line, else empty.
+		obj.Add(CreateDemoListElement("ActionLineInfo", (System.Collections.Generic.IEnumerable<string>?)element.LineInfo
+			?? (element.LoopInfo != null
+				? new[] { element.LoopInfo.Name.Write(), element.LoopInfo.Start.Write(), element.LoopInfo.End.Write() }
+				: null)));
+
 		if (element.LoopInfo != null) {
 			var loop = new XElement("ActionLoopInfo",
 				settings.StripNames ? null : CreateDemoStringElement("Name", element.LoopInfo.Name.Write()),

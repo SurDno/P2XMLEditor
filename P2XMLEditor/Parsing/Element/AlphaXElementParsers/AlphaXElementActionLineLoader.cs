@@ -28,6 +28,7 @@ public class AlphaXElementActionLineLoader : IParser<RawActionLineData> {
 				Id = id,
 				ActionIds = ParseDemoListAsUlong(element, "Actions").ToArray(),
 				ActionLineType = element.Element("ActionLineType")!.Value.Deserialize<ActionLineType>(),
+				LineInfo = element.Element("ActionLineInfo.List") != null ? ParseDemoList(element, "ActionLineInfo").ToArray() : null,
 				Name = element.Element("Name")?.Value ?? "",
 				LocalContextId = ulong.Parse(element.Element("LocalContext")!.Value),
 				OrderIndex = int.Parse(element.Element("OrderIndex")!.Value)
