@@ -20,6 +20,8 @@ public class AlphaXElementPartConditionWriter : IAlphaXElementWriter<PartConditi
 			obj.Add(new XElement("FirstExpression", element.FirstExpression.Id));
 		if (element.SecondExpression != null)
 			obj.Add(new XElement("SecondExpression", element.SecondExpression.Id));
+		if (element.RawLocalContext != null)
+			obj.Add(new XElement("LocalContext", element.RawLocalContext));
 
 		obj.Add(
 			new XElement("OrderIndex", element.OrderIndex),

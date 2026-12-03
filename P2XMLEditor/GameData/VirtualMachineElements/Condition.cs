@@ -19,6 +19,8 @@ public class Condition(ulong id) : VmElement(id), IFiller<RawConditionData>, IVm
 	public ConditionOperation Operation { get; set; }
 	public string Name { get; set; }
 	public byte OrderIndex { get; set; }
+	// Demo/Alpha editor field, kept verbatim for roundtrip
+	public string? RawConditionType { get; set; }
 
 	
 	public void FillFromRawData(RawConditionData data, VirtualMachine vm) {
@@ -28,6 +30,7 @@ public class Condition(ulong id) : VmElement(id), IFiller<RawConditionData>, IVm
 		Operation = data.Operation;
 		Name = data.Name;
 		OrderIndex = (byte)data.OrderIndex;
+		RawConditionType = data.ConditionType;
 	}
 	
 	public static Condition New(VirtualMachine vm, ulong id, VmElement parent) => new Condition(id) {

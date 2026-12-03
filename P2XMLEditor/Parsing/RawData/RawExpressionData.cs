@@ -12,6 +12,8 @@ public struct RawExpressionData {
 	public bool Inversion;
 	public ulong[]? FormulaChilds;
 	public string[]? FormulaOperations;
+	public string? Parent;
+	public string? OrderIndex;
 
 	public override int GetHashCode() => Id.GetHashCode();
 	

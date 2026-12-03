@@ -19,12 +19,15 @@ public class PartCondition(ulong id) : VmElement(id), IFiller<RawPartConditionDa
 	public Expression? FirstExpression { get; set; }
 	public Expression? SecondExpression { get; set; }
 	public int OrderIndex { get; set; }
+	// Demo/Alpha editor field, kept verbatim for roundtrip
+	public string? RawLocalContext { get; set; }
 	
 
 	public void FillFromRawData(RawPartConditionData data, VirtualMachine vm) {
 		Name = data.Name;
 		ConditionType = data.ConditionType.Deserialize<ConditionType>();
 		OrderIndex = data.OrderIndex;
+		RawLocalContext = data.LocalContext;
 		FirstExpression = data.FirstExpressionId.HasValue
 			? vm.GetElement<Expression>(data.FirstExpressionId.Value)
 			: null;

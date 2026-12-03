@@ -35,7 +35,9 @@ public class AlphaXElementExpressionLoader : IParser<RawExpressionData> {
 				LocalContextId = ulong.Parse(element.Element("LocalContext")!.Value),
 				Inversion = element.Element("Inversion")?.Let(ParseBool) ?? false,
 				FormulaChilds = ParseDemoListAsUlong(element, "FormulaChilds").ToArray(),
-				FormulaOperations = ParseDemoList(element, "FormulaOperations").ToArray()
+				FormulaOperations = ParseDemoList(element, "FormulaOperations").ToArray(),
+				Parent = element.Element("Parent")?.Value,
+				OrderIndex = element.Element("OrderIndex")?.Value
 			};
 
 			raws.Add(raw);

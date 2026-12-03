@@ -30,7 +30,8 @@ public class AlphaXElementPartConditionLoader : IParser<RawPartConditionData> {
 				SecondExpressionId = element.Element("SecondExpression") != null
 					? ulong.Parse(element.Element("SecondExpression")!.Value)
 					: null,
-				OrderIndex = int.Parse(element.Element("OrderIndex")!.Value)
+				OrderIndex = int.Parse(element.Element("OrderIndex")!.Value),
+				LocalContext = element.Element("LocalContext")?.Value
 			};
 
 			raws.Add(raw);
