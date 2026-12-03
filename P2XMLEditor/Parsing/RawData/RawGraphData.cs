@@ -16,6 +16,10 @@ public struct RawGraphData {
 	public (int X, int Y)? GraphPosition;
 	public string Name;
 	public ulong ParentId;
+	// Demo/Alpha-only tags, carried verbatim; null when the element is absent.
+	public string? InputParamsInfoText;
+	public string[]? NotifyUsersInfo;
+	public string? ParentFolder;
 
 	public override int GetHashCode() => Id.GetHashCode();
 }

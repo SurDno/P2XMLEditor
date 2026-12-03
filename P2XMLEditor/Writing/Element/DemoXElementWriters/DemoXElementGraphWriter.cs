@@ -17,6 +17,8 @@ public class DemoXElementGraphWriter : IDemoXElementWriter<Graph> {
 		obj.Add(CreateDemoListElementAsLong("EventLinks", element.EventLinks.Select(l => l.Id)));
 		
 		obj.Add(new XElement("GraphType", element.GraphType));
+		if (element.InputParamsInfoText != null) obj.Add(new XElement("InputParamsInfo", element.InputParamsInfoText));
+		if (element.NotifyUsersInfo != null) obj.Add(CreateDemoListElement("NotifyUsersInfo", element.NotifyUsersInfo));
 		obj.Add(CreateDemoListElementAsLong("EntryPoints", element.EntryPoints.Select(e => e.Id)));
 
 		if (!settings.RemoveDefaultValueTypes || element.IgnoreBlock) obj.Add(CreateDemoBoolElement("IgnoreBlock", element.IgnoreBlock));
@@ -24,7 +26,7 @@ public class DemoXElementGraphWriter : IDemoXElementWriter<Graph> {
 		obj.Add(new XElement("Owner", element.Owner.Id));
 		obj.Add(CreateGraphPointElement("GraphPosition", element.GraphPosition));
 
-		if (element.InputParams?.Any() == true) {
+		if (element.InputParamsInfoText == null && element.InputParams?.Any() == true) {
 			var list = new XElement("InputParamsInfo.List");
 			for (var i = 0; i < element.InputParams.Count; i++) {
 				var info = element.InputParams[i];
@@ -54,6 +56,7 @@ public class DemoXElementGraphWriter : IDemoXElementWriter<Graph> {
 		if (element.SubstituteGraph != null)
 			obj.Add(new XElement("SubstituteGraph", element.SubstituteGraph.Value.Id));
 
+		if (element.ParentFolder != null) obj.Add(new XElement("ParentFolder", element.ParentFolder));
 		obj.Add(CreateGuidElement(element.Id));
 		return obj;
 	}

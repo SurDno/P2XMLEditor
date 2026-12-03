@@ -50,7 +50,11 @@ public class DemoXElementGraphLoader : IParser<RawGraphData> {
 				Name = element.Element("Name")!.Value,
 				ParentId = ulong.Parse(element.Element("Parent")!.Value),
 				SubstituteGraphId = element.Element("SubstituteGraph") != null ?
-					ulong.Parse(element.Element("SubstituteGraph")!.Value) : null
+					ulong.Parse(element.Element("SubstituteGraph")!.Value) : null,
+				InputParamsInfoText = element.Element("InputParamsInfo")?.Value,
+				NotifyUsersInfo = element.Element("NotifyUsersInfo.List") != null
+					? ParseDemoList(element, "NotifyUsersInfo").ToArray() : null,
+				ParentFolder = element.Element("ParentFolder")?.Value
 			};
 
 			raws.Add(raw);

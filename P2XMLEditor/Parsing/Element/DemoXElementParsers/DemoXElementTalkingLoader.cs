@@ -36,7 +36,13 @@ public class DemoXElementTalkingLoader : IParser<RawTalkingData> {
 					: false,
 				GraphPosition = ParseGraphPoint(element.Element("GraphPosition")),
 				Name = element.Element("Name")!.Value,
-				ParentId = ulong.Parse(element.Element("Parent")!.Value)
+				ParentId = ulong.Parse(element.Element("Parent")!.Value),
+				SpeechIndexMax = element.Element("SpeechIndexMax")?.Value,
+				InputParamsInfo = element.Element("InputParamsInfo")?.Value,
+				NotifyUsersInfo = element.Element("NotifyUsersInfo.List") != null
+					? ParseDemoList(element, "NotifyUsersInfo").ToArray() : null,
+				OutputLinkIds = element.Element("OutputLinks.List") != null
+					? ParseDemoListAsUlong(element, "OutputLinks").ToArray() : null
 			};
 
 			raws.Add(raw);
