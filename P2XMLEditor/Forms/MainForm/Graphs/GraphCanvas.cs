@@ -59,6 +59,14 @@ public sealed class GraphCanvas : UserControl {
 
 	private VmElement? _dragNode;
 	private PointF _dragOffset;
+	private PointF _dragStart;
+
+	// Stored layout: the designers' own positions (GraphPosition), shifted by _storedOffset so
+	// their bounding box starts at the origin. _storedActive says the displayed container is
+	// currently laid out that way, which is when a drag is written back.
+	private bool _useStoredLayout = true;
+	private bool _storedActive;
+	private PointF _storedOffset;
 
 	// A link being drawn: the node it leaves and the exit it leaves by.
 	private VmElement? _linkFrom;
@@ -119,6 +127,75 @@ public sealed class GraphCanvas : UserControl {
 		SelectionChanged?.Invoke(this, EventArgs.Empty);
 	}
 
+	/// <summary>Whether to place nodes at their stored GraphPosition when the container has any.</summary>
+	public bool UseStoredLayout {
+		get => _useStoredLayout;
+		set {
+			if (_useStoredLayout == value) return;
+			_useStoredLayout = value;
+			if (_container is not null) Relayout();
+		}
+	}
+
+	/// <summary>Whether any node of the displayed container has a stored position.</summary>
+	public bool HasStoredLayout =>
+		_container is not null && GraphTopology.NodesOf(_container).Any(n => StoredPosition(n) != null);
+
+	/// <summary>The node's stored position, or null when it has none or was never placed ({0,0}).</summary>
+	private static (int X, int Y)? StoredPosition(VmElement node) {
+		var position = node switch {
+			State state => state.GraphPosition,
+			Branch branch => branch.GraphPosition,
+			Graph graph => graph.GraphPosition,
+			Speech speech => speech.GraphPosition,
+			Talking talking => talking.GraphPosition,
+			_ => null
+		};
+		return position is { X: 0, Y: 0 } ? null : position;
+	}
+
+	private static void SetStoredPosition(VmElement node, (int X, int Y) position) {
+		switch (node) {
+			case State state: state.GraphPosition = position; break;
+			case Branch branch: branch.GraphPosition = position; break;
+			case Graph graph: graph.GraphPosition = position; break;
+			case Speech speech: speech.GraphPosition = position; break;
+			case Talking talking: talking.GraphPosition = position; break;
+		}
+	}
+
+	/// <summary>
+	/// Places nodes where the designers put them, shifted so the bounding box starts at the
+	/// origin. Nodes never placed go in a column to the right of the placed ones. False when no
+	/// node has a stored position, and the caller lays everything out itself.
+	/// </summary>
+	private bool LayoutFromStored(IReadOnlyList<VmElement> nodes) {
+		var stored = nodes.Select(n => (Node: n, Position: StoredPosition(n)))
+			.Where(p => p.Position != null)
+			.Select(p => (p.Node, Position: p.Position!.Value))
+			.ToList();
+		if (stored.Count == 0) return false;
+
+		var minX = stored.Min(p => p.Position.X);
+		var minY = stored.Min(p => p.Position.Y);
+		_storedOffset = new PointF(-minX, -minY);
+
+		var right = float.MinValue;
+		foreach (var (node, position) in stored) {
+			var at = new PointF(position.X + _storedOffset.X, position.Y + _storedOffset.Y);
+			_positions[node.Id] = at;
+			right = Math.Max(right, at.X + NodeWidth);
+		}
+
+		var y = 0f;
+		foreach (var node in nodes) {
+			if (StoredPosition(node) != null) continue;
+			_positions[node.Id] = new PointF(right + ColumnGap, y);
+			y += NodeHeight(node) + RowGap;
+		}
+		return true;
+	}
+
 	public void Redraw(bool relayout = false) {
 		if (relayout) Relayout();
 		else _surface.Invalidate();
@@ -153,6 +230,11 @@ public sealed class GraphCanvas : UserControl {
 	/// </summary>
 	private void Relayout() {
 		var nodes = GraphTopology.NodesOf(_container);
+		_storedActive = _useStoredLayout && LayoutFromStored(nodes);
+		if (_storedActive) {
+			_surface.Invalidate();
+			return;
+		}
 		var here = nodes.Select(n => n.Id).ToHashSet();
 
 		var layout = new SugiyamaLayout<ulong>();
@@ -677,6 +759,7 @@ public sealed class GraphCanvas : UserControl {
 			var world = ToWorld(e.Location);
 			var position = Position(node);
 			_dragOffset = new PointF(world.X - position.X, world.Y - position.Y);
+			_dragStart = position;
 			return;
 		}
 
@@ -734,6 +817,16 @@ public sealed class GraphCanvas : UserControl {
 
 			_linkFrom = null;
 			_surface.Invalidate();
+		}
+
+		// In stored layout a move is a change to the data: the node's GraphPosition follows it.
+		if (_dragNode != null && _storedActive) {
+			var position = Position(_dragNode);
+			if (position != _dragStart) {
+				SetStoredPosition(_dragNode, ((int)Math.Round(position.X - _storedOffset.X),
+					(int)Math.Round(position.Y - _storedOffset.Y)));
+				GraphChanged?.Invoke(this, EventArgs.Empty);
+			}
 		}
 
 		_dragNode = null;

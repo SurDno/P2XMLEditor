@@ -200,6 +200,21 @@ public class GraphsBrowser : SplitContainer {
 		var fit = new ToolStripButton("Fit view") { DisplayStyle = ToolStripItemDisplayStyle.Text };
 		fit.Click += (_, _) => _canvas.FitView();
 		_trailBar.Items.Add(fit);
+
+		// Stored layout (the designers' GraphPosition) or our own arrangement; only offered when
+		// the displayed container has stored positions at all.
+		var stored = _canvas.HasStoredLayout;
+		var layout = new ToolStripButton(stored && _canvas.UseStoredLayout ? "Stored layout" : "Auto-arrange") {
+			DisplayStyle = ToolStripItemDisplayStyle.Text,
+			Enabled = stored,
+			ToolTipText = stored ? "Switch between the stored layout and auto-arrange" : "No stored positions in this graph"
+		};
+		layout.Click += (_, _) => {
+			_canvas.UseStoredLayout = !_canvas.UseStoredLayout;
+			_canvas.FitView();
+			RebuildTrail();
+		};
+		_trailBar.Items.Add(layout);
 	}
 
 	// ---------------------------------------------------------------- selection
