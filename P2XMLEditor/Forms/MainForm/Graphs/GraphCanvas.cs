@@ -1018,7 +1018,16 @@ public sealed class GraphCanvas : UserControl {
 	}
 
 	private void AddNode(VmElement node, Point location) {
-		_positions[node.Id] = ToWorld(location);
+		var world = ToWorld(location);
+		_positions[node.Id] = world;
+		// In stored layout the node keeps the spot it was dropped at: without a GraphPosition it
+		// would move to the column of unplaced nodes on the next relayout.
+		if (_storedActive) {
+			var stored = ((int)Math.Round(world.X - _storedOffset.X), (int)Math.Round(world.Y - _storedOffset.Y));
+			// {0,0} reads as "never placed", so nudge off it.
+			if (stored is (0, 0)) stored = (1, 0);
+			SetStoredPosition(node, stored);
+		}
 		switch (_container) {
 			case Graph graph: graph.States.Add(new(node)); break;
 			case Talking talking: talking.States.Add(new(node)); break;
