@@ -9,6 +9,12 @@ public struct RawParameterData {
 	public bool Implicit;
 	public ulong? ParentId;
 	public bool Custom;
+	// Demo/Alpha-only fields, kept verbatim so they survive a roundtrip.
+	public string? DisplayName;
+	public string? Constant;
+	public string? MinValue;
+	public string? MaxValue;
+	public string? ParentFolder;
 
 	public override int GetHashCode() => Id.GetHashCode();
 }

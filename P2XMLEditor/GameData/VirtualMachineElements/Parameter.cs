@@ -27,6 +27,13 @@ public class Parameter(ulong id) : VmElement(id), IFiller<RawParameterData>, IVm
 	public bool Custom { get; set; }
 	public ParameterValue Value { get; set; }
 
+	// Demo/Alpha-only fields, preserved verbatim for roundtrip (null when absent).
+	public string? DisplayName { get; set; }
+	public string? ConstantFlag { get; set; }
+	public string? MinValue { get; set; }
+	public string? MaxValue { get; set; }
+	public string? ParentFolder { get; set; }
+
 	public string Type => Value?.XmlType ?? string.Empty;
 	public string SerializedValue => Value?.Serialize() ?? string.Empty;
 
@@ -55,6 +62,11 @@ public class Parameter(ulong id) : VmElement(id), IFiller<RawParameterData>, IVm
 		Implicit = data.Implicit;
 		Parent = data.ParentId.HasValue ? (VmEither<ParameterHolder, Expression>?)vm.GetElement<ParameterHolder, Expression>(data.ParentId.Value) : null;
 		Custom = data.Custom;
+		DisplayName = data.DisplayName;
+		ConstantFlag = data.Constant;
+		MinValue = data.MinValue;
+		MaxValue = data.MaxValue;
+		ParentFolder = data.ParentFolder;
 		Value = ParameterValue.Create(vm, data.Type, data.Value);
 	}
 
