@@ -24,13 +24,17 @@ public class AlphaXElementBranchLoader : IParser<RawBranchData> {
 			var element = (XElement)XNode.ReadFrom(xr);
 			var id = ulong.Parse(element.Element("Guid")!.Value);
 			
-			var branchVariantInfo = element.Element("BranchVariantInfo.List")?.Elements("object")
-				.Select(item => (item.Element("Name")!.Value, item.Element("Type")!.Value)).ToList() 
-									?? null;
+			// Demo/Alpha encode each variant as "<Name>MESS&CAST&INFO<Type>"; the list is present (possibly empty) on every branch.
+			var branchVariantInfo = element.Element("BranchVariantInfo.List")?.Elements("value")
+				.Select(v => {
+					var sep = v.Value.IndexOf("MESS&CAST&INFO", System.StringComparison.Ordinal);
+					return sep < 0 ? (v.Value, "") : (v.Value[..sep], v.Value[(sep + "MESS&CAST&INFO".Length)..]);
+				}).ToList();
 			
 			var raw = new RawBranchData {
 				Id = id,
 				BranchConditionIds = ParseDemoListAsUlong(element, "BranchConditions").ToArray(),
+				DefaultName = element.Element("DefaultName")?.Value,
 				BranchType = element.Element("BranchType")!.Value.Deserialize<BranchType>(),
 				BranchVariantInfo = branchVariantInfo?.ToArray(),
 				EntryPointIds = ParseDemoListAsUlong(element, "EntryPoints").ToArray(),

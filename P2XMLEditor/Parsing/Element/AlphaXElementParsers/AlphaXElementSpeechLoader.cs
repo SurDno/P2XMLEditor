@@ -32,6 +32,7 @@ public class AlphaXElementSpeechLoader : IParser<RawSpeechData> {
 				IsTrade = element.Element("IsTrade") != null
 					? bool.Parse(element.Element("IsTrade")!.Value)
 					: false,
+				SpeechIndex = element.Element("SpeechIndex") is { } speechIndex ? int.Parse(speechIndex.Value) : null,
 				EntryPointIds = ParseDemoListAsUlong(element, "EntryPoints").ToArray(),
 				IgnoreBlock = element.Element("IgnoreBlock") != null
 					? bool.Parse(element.Element("IgnoreBlock")!.Value)

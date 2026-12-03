@@ -5,6 +5,7 @@ namespace P2XMLEditor.Parsing.RawData;
 public struct RawBranchData {
 	public ulong Id;
 	public ulong[]? BranchConditionIds;
+	public string? DefaultName;
 	public BranchType BranchType;
 	public (string, string)[]? BranchVariantInfo;
 	public ulong[] EntryPointIds;

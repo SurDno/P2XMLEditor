@@ -23,6 +23,8 @@ public class DemoXElementSpeechWriter : IDemoXElementWriter<Speech> {
 
 		if (!settings.RemoveDefaultValueTypes || element.IsTrade) obj.Add(CreateDemoBoolElement("IsTrade", element.IsTrade));
 
+		if (element.SpeechIndex != null) obj.Add(new XElement("SpeechIndex", element.SpeechIndex.Value));
+
 		obj.Add(CreateDemoListElementAsLong("EntryPoints", element.EntryPoints.Select(e => e.Id)));
 
 		if (!settings.RemoveDefaultValueTypes || element.IgnoreBlock) obj.Add(CreateDemoBoolElement("IgnoreBlock", element.IgnoreBlock));

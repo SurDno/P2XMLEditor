@@ -14,22 +14,12 @@ public class AlphaXElementBranchWriter : IAlphaXElementWriter<Branch> {
 		var obj = new XElement("object");
 
 		obj.Add(CreateDemoListElementAsLong("BranchConditions", element.BranchConditions.Select(c => c.Id)));
+		if (element.DefaultName != null) obj.Add(new XElement("DefaultName", element.DefaultName));
 		obj.Add(new XElement("BranchType", element.BranchType.Serialize()));
 
-		if (element.BranchVariantInfo?.Count > 0) {
-			var list = new XElement("BranchVariantInfo.List");
-			for (var i = 0; i < element.BranchVariantInfo.Count; i++) {
-				var info = element.BranchVariantInfo[i];
-				var itemObj = new XElement("object", new XAttribute("id", i));
-				itemObj.Add(
-					new XElement("Name", info.Name),
-					new XElement("Type", info.Type),
-					CreateGuidElement((ulong)i) // Mini-elements usually have index as Guid in Demo
-				);
-				list.Add(itemObj);
-			}
-			obj.Add(list);
-		}
+		if (element.BranchVariantInfo != null)
+			obj.Add(new XElement("BranchVariantInfo.List",
+				element.BranchVariantInfo.Select(info => new XElement("value", info.Name + "MESS&CAST&INFO" + info.Type))));
 
 		obj.Add(CreateDemoListElementAsLong("EntryPoints", element.EntryPoints.Select(e => e.Id)));
 
