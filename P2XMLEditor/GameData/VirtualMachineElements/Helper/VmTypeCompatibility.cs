@@ -55,8 +55,8 @@ public static class VmTypeCompatibility {
 	/// mode CommonVariable.cs:264 uses for the literal "none".
 	///
 	/// Where our model is coarser than the engine's VMType the port is approximate, noted inline:
-	/// functional dependencies (EngineAPIManager.GetDependedFunctional) and blueprint ancestry
-	/// are not modelled, and VmTypes that are really "base%special" are split back apart.
+	/// blueprint ancestry is not modelled (functional dependencies come from the generated
+	/// <see cref="VmFunctionalDependencies"/>), and VmTypes that are really "base%special" are split back apart.
 	/// </summary>
 	public static bool IsTypesCompatibleEngine(VmTypeInfo? expected, VmTypeInfo? declared, bool isWeak = false) {
 		// :24-29
@@ -94,12 +94,18 @@ public static class VmTypeCompatibility {
 		if (expectedSpecial != declaredSpecial) return false;
 		if (expectedFunctional == declaredFunctional && ReferenceEquals(expected.ObjBlueprint, declared.ObjBlueprint))
 			return true;
-		// :47-49 not modelled (no functional dependency table).
-		// :50-55 - functional special; CompareFunctionalList :65-74 without depended functionals.
+		// :47-49 - GetDependedFunctional(secondType.SpecialType). The table is keyed by bare
+		// component names ("Gate") while a functional SpecialType always carries the "cf_" prefix
+		// (VMType.cs:55,167,374), and the non-functional specials ("IModel", "TalkingGraph", …)
+		// are not components, so this lookup returns "" and never matches a non-empty
+		// specialType1. Nothing to port; the table is used where it does bite, below.
+		// :50-55 - functional special; CompareFunctionalList :65-74, where the value's parts are
+		// taken withDepended (VMType.cs:202-210): each part plus its one direct dependency.
 		// Blueprint ancestry (:54) is approximated by the functional comparison alone.
 		if (expectedFunctional != VmComponent.None) {
 			if (expected.ObjBlueprint != null && declared.ObjBlueprint == null) return false;
-			return (expectedFunctional & ~declaredFunctional) == VmComponent.None;
+			var declaredWithDepended = VmFunctionalDependencies.WithDepended(declaredFunctional);
+			return (expectedFunctional & ~declaredWithDepended) == VmComponent.None;
 		}
 		return false;
 	}
