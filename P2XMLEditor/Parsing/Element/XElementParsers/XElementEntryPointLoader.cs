@@ -22,6 +22,7 @@ public class XElementEntryPointLoader : IParser<RawEntryPointData> {
 
 			var raw = new RawEntryPointData {
 				Id = id,
+				Default = true, // Release carries no Default tag
 				Name = element.Element(XNameCache.Name)!.Value,
 				ActionLineId = element.Element(XNameCache.ActionLine) != null ?
 					ulong.Parse(element.Element(XNameCache.ActionLine)!.Value) : null,

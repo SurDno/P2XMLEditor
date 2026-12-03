@@ -23,6 +23,7 @@ public class DemoXElementEntryPointLoader : IParser<RawEntryPointData> {
 			var raw = new RawEntryPointData {
 				Id = id,
 				AssociatedEntryPoint = element.Element("AssociatedEntryPoint")?.Value,
+				Default = element.Element("Default") == null || bool.Parse(element.Element("Default")!.Value),
 				ActionLineId = element.Element("ActionLine") != null ?
 					ulong.Parse(element.Element("ActionLine")!.Value) : null,
 				Name = element.Element("Name")!.Value,
