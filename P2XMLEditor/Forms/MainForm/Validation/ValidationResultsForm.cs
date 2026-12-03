@@ -11,7 +11,7 @@ namespace P2XMLEditor.Forms.MainForm.Validation;
 
 /// <summary>
 /// Lists the issues <see cref="VmValidator.RunAll"/> found, filterable by severity. Double-clicking
-/// an issue on a graph opens it in the graph editor; other elements have no editor to jump to yet.
+/// an issue opens graph-placed elements in the graph editor and everything else in a raw tab.
 /// </summary>
 public sealed class ValidationResultsForm : Form {
 	private const string AllSeverities = "All";
@@ -97,7 +97,7 @@ public sealed class ValidationResultsForm : Form {
 
 	private void List_DoubleClick(object? sender, EventArgs e) {
 		if (_list.SelectedItems.Count == 0) return;
-		if (_list.SelectedItems[0].Tag is ValidationIssue { Element: Graph graph })
-			_mainForm.ShowGraph(graph);
+		if (_list.SelectedItems[0].Tag is ValidationIssue { Element: { } element })
+			_mainForm.ShowElement(element);
 	}
 }

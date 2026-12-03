@@ -174,7 +174,17 @@ public class RawBrowser : Panel {
 
     private void LoadElements() {
         _allElements = _vm.ElementsByType.TryGetValue(_elementType, out var list) ? list : [];
+        UpdateTabTitle();
         ApplyFilter();
+    }
+
+    private void UpdateTabTitle() {
+        if (Parent is TabPage page) page.Text = $"Raw {_elementType.Name}s";
+    }
+
+    protected override void OnParentChanged(EventArgs e) {
+        base.OnParentChanged(e);
+        UpdateTabTitle();
     }
 
     private void ApplyFilter() {
@@ -238,6 +248,9 @@ public class RawBrowser : Panel {
 
     // --- Navigation ------------------------------------------------------------------------------
 
+    /// <summary>Shows <paramref name="element"/>, switching type and clearing the filter as needed; the previous element goes on the back history.</summary>
+    public void Navigate(VmElement element) => NavigateTo(element, pushHistory: true, syncList: true);
+
     private void NavigateToTag(object? tag) {
         if (tag is VmElement el) NavigateTo(el, pushHistory: true, syncList: true);
     }
@@ -257,6 +270,7 @@ public class RawBrowser : Panel {
                     _elementType = t;
                     SelectTypeInBox(t);
                     _allElements = _vm.ElementsByType[t];
+                    UpdateTabTitle();
                 }
             }
             if (!_filtered.Contains(element) && _allElements.Contains(element)) {

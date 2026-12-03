@@ -110,6 +110,40 @@ public class MainForm : Form {
 				}
 	}
 	
+	/// <summary>
+	/// Opens the raw tab for the element's most specific listed type and navigates it there.
+	/// </summary>
+	public void ShowInRaw(VmElement element) {
+		if (_virtualMachine == null) return;
+		var t = element.GetType();
+		while (t != null && t != typeof(VmElement) && !_virtualMachine.ElementsByType.ContainsKey(t)) t = t.BaseType;
+		if (t == null || t == typeof(VmElement)) return;
+		var name = $"Raw {t.Name}s";
+		ShowTab(name);
+		if (_loadedTabs.TryGetValue(name, out var tab))
+			foreach (var control in tab.Controls)
+				if (control is P2XMLEditor.Forms.MainForm.Raw.RawBrowser raw) {
+					raw.Navigate(element);
+					return;
+				}
+	}
+
+	/// <summary>
+	/// Shows a graph-placed element (state, branch, speech, talking, link) selected in the graph
+	/// editor, a graph itself opened there, and anything else in its raw tab.
+	/// </summary>
+	public void ShowElement(VmElement element) {
+		if (element is GameData.VirtualMachineElements.Graph graph) {
+			ShowGraph(graph);
+			return;
+		}
+		ShowTab("Graphs");
+		if (_loadedTabs.TryGetValue("Graphs", out var tab))
+			foreach (var control in tab.Controls)
+				if (control is GraphsBrowser browser && browser.Reveal(element)) return;
+		ShowInRaw(element);
+	}
+
 	private void RegisterTabFactory(string name, Func<Control> factory) {
 		_tabFactories[name] = factory;
 	}
