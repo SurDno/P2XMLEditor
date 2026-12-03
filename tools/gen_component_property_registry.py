@@ -1,10 +1,15 @@
 import re, os, sys
 D, helper, out = sys.argv[1:4]
 classes = {}
-for f in sorted(os.listdir(D)):
-    if not f.endswith('.cs'):
-        continue
-    s = open(os.path.join(D, f), encoding='utf-8-sig').read()
+# Walk recursively: some VM component classes live in a VMComponents/ subfolder (and in the
+# VirtualMachine.Common/VirtualMachine/... tree) -- pass every root that holds VMECS classes,
+# separated by os.pathsep, e.g. .../PLVirtualMachine/Common/EngineAPI/VMECS:.../VirtualMachine/Common/EngineAPI/VMECS
+paths = []
+for root in D.split(os.pathsep):
+    for dp, _, fs in os.walk(root):
+        paths += [os.path.join(dp, f) for f in fs if f.endswith('.cs')]
+for path in sorted(paths):
+    s = open(path, encoding='utf-8-sig').read()
     for m in re.finditer(r'((?:\s*\[[^\]]*\]\s*)*)\s*public\s+(?:abstract\s+)?class\s+(\w+)(?:<[^>]*>)?\s*(?::\s*([\w.]+))?', s):
         attrs, name, base = m.groups()
         info = re.search(r'\[Info\("([^"]+)"', attrs or '')
@@ -38,7 +43,8 @@ for s_, m_ in ser.items():
     tmap.setdefault(s_, m_)
 # engine names differing from our serialized spelling (verified against VmType.cs)
 for et, m_ in {'ContainerOpenStateEnum': 'ContainerOpenState', 'LockState': 'GateLockState',
-               'MailStateEnum': 'MailState', 'AreaEnum': 'Area'}.items():
+               'MailStateEnum': 'MailState', 'AreaEnum': 'Area',
+               'OutdoorCrowdLayoutEnum': 'OutdoorCrowdLayout'}.items():
     if m_ in members:
         tmap[et] = m_
 inv = {m_: s_ for s_, m_ in ser.items()}
