@@ -54,3 +54,8 @@ dotnet test P2XMLEditor.Tests --logger "console;verbosity=detailed"   # show per
 
 The corpus tests load each VM once and share it, so they run sequentially in one xunit collection.
 Loading `PathologicSandbox` takes a while and a fair amount of memory.
+
+## Documentation
+
+- [Validation checks](docs/validation.md)
+- [Release / Demo / Alpha format differences](docs/format-differences.md)
