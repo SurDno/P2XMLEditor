@@ -6,6 +6,7 @@ using P2XMLEditor.GameData.VirtualMachineElements.Abstract;
 using P2XMLEditor.GameData.VirtualMachineElements.Helper;
 using P2XMLEditor.GameData.VirtualMachineElements.Interfaces;
 using P2XMLEditor.GameData.VirtualMachineElements.InternalTypes;
+using P2XMLEditor.GameData.VirtualMachineElements.InternalTypes.Abstract;
 using VmAction = P2XMLEditor.GameData.VirtualMachineElements.Action;
 
 namespace P2XMLEditor.Validation.Checks;
@@ -18,8 +19,10 @@ namespace P2XMLEditor.Validation.Checks;
 ///
 /// Two things are reported:
 ///  - a cycle in the structure (the builder would recurse forever) — Error;
-///  - a hierarchy-guid path on an action source or event owner that the walk never produces,
-///    so the engine resolves it to nothing — Warning.
+///  - a hierarchy-guid path the walk never produces, so the engine resolves it to nothing —
+///    Warning. Every slot that stores one is checked: action source, event params, target
+///    object and target-param context, function arguments, action-line loop info, expression
+///    targets and arguments, parameter values, and graph-link event owners and source params.
 ///
 /// Deliberately NOT reported, because the shipped Release corpora do all of them legitimately:
 /// structure ids that name no loaded object (most entries are engine-side scene contents),
@@ -40,25 +43,75 @@ public sealed class WorldHierarchyCheck : VmCheck {
 		var hierarchy = WorldHierarchy.For(vm);
 		if (!hierarchy.IsAvailable || hierarchy.Truncated) yield break;
 
-		foreach (var action in vm.GetElementsByType<VmAction>()) {
-			var src = action.Source;
-			if (src == null) continue;
-			foreach (var issue in CheckPath(hierarchy, action, src.HierarchyReference, "source"))
-				yield return issue;
-			foreach (var issue in CheckPath(hierarchy, action, src.PrefixHierarchy, "source prefix"))
-				yield return issue;
+		var issues = new List<ValidationIssue>();
+		void Check(VmElement owner, HierarchyGuid? guid, string slot) {
+			if (guid == null || !guid.IsHierarchy) return;
+			if (!hierarchy.IsRegistrable(guid.Elements.Select(e => e.Id)))
+				issues.Add(Warning(owner, $"Hierarchy guid '{guid.Write()}' ({slot}) is not a path the engine's hierarchy builder produces from HierarchyScenesStructure; GetWorldHierarhyObjectByGuid would return nothing."));
+		}
+		void CheckSource(VmElement owner, ParameterSource? source, string slot) {
+			if (source is not { } src) return;
+			Check(owner, src.HierarchyReference, slot);
+			Check(owner, src.PrefixHierarchy, slot + " prefix");
+			if (src.LiteralValue is IHierarchyValue hv) Check(owner, hv.Hierarchy, slot + " value");
+		}
+		void CheckParamTarget(VmElement owner, ParamTarget? target, string slot) {
+			if (target is { } t) Check(owner, t.ContextHierarchy, slot + " context");
 		}
 
-		foreach (var link in vm.GetElementsByType<GraphLink>())
-			foreach (var issue in CheckPath(hierarchy, link, link.EventObject?.Hierarchy, "event owner"))
-				yield return issue;
+		foreach (var action in vm.GetElementsByType<VmAction>()) {
+			CheckSource(action, action.Source, "source");
+			if (action.EventParams != null)
+				for (var i = 0; i < action.EventParams.Count; i++)
+					CheckSource(action, action.EventParams[i], $"event param {i + 1}");
+			Check(action, action.TargetObject.Hierarchy, "target object");
+			CheckParamTarget(action, action.TargetParam, "target param");
+			CheckFunction(action, action.Function, Check, CheckSource);
+		}
+
+		foreach (var line in vm.GetElementsByType<ActionLine>()) {
+			if (line.LoopInfo == null) continue;
+			CheckSource(line, line.LoopInfo.Name, "loop list");
+			CheckSource(line, line.LoopInfo.Start, "loop start");
+			CheckSource(line, line.LoopInfo.End, "loop end");
+		}
+
+		foreach (var expression in vm.GetElementsByType<Expression>()) {
+			Check(expression, expression.TargetObject.Hierarchy, "target object");
+			if (expression.TargetParam is { } tp) {
+				Check(expression, tp.LiteralHierarchy, "target param");
+				CheckParamTarget(expression, tp.Param, "target param");
+			}
+			CheckFunction(expression, expression.Function, Check, CheckSource);
+		}
+
+		foreach (var parameter in vm.GetElementsByType<Parameter>())
+			if (parameter.Value is IHierarchyValue hv)
+				Check(parameter, hv.Hierarchy, "value");
+
+		foreach (var link in vm.GetElementsByType<GraphLink>()) {
+			Check(link, link.EventObject?.Hierarchy, "event owner");
+			if (link.SourceParams == null) continue;
+			for (var i = 0; i < link.SourceParams.Count; i++)
+				foreach (var part in (link.SourceParams[i] ?? "").Split('%'))
+					if (HierarchyGuid.LooksLikeHierarchy(part) && HierarchyGuid.TryParse(part, vm, out var g))
+						Check(link, g, $"source param {i + 1}");
+		}
+
+		foreach (var issue in issues) yield return issue;
 	}
 
-	private IEnumerable<ValidationIssue> CheckPath(WorldHierarchy hierarchy, VmElement owner, HierarchyGuid? guid, string slot) {
-		if (guid == null || !guid.IsHierarchy) yield break;
-		var ids = guid.Elements.Select(e => e.Id).ToList();
-		if (!hierarchy.IsRegistrable(ids))
-			yield return Warning(owner, $"Hierarchy guid '{guid.Write()}' ({slot}) is not a path the engine's hierarchy builder produces from HierarchyScenesStructure; GetWorldHierarhyObjectByGuid would return nothing.");
+	/// <summary>Every FunctionSourceParam slot of a function — the same enumeration ParameterUsages uses.</summary>
+	private static void CheckFunction(VmElement owner, VmFunction? function,
+		global::System.Action<VmElement, HierarchyGuid?, string> check,
+		global::System.Action<VmElement, ParameterSource?, string> checkSource) {
+		if (function == null) return;
+		foreach (var property in FunctionSignature.SlotProperties(function.GetType())) {
+			ParameterSource? source;
+			try { source = FunctionSignature.LiveSource(property, function); }
+			catch { continue; }
+			checkSource(owner, source, $"{function.Name} {property.Name}");
+		}
 	}
 
 	/// <summary>Nodes at which an edge closes a cycle (iterative three-colour DFS).</summary>
