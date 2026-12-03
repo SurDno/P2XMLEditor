@@ -6,6 +6,7 @@ namespace P2XMLEditor.Core;
 
 public class AppSettings {
     public PathSelectionForm.Paths? LastPaths { get; set; }
+    public bool ValidateBeforeSave { get; set; }
 }
 
 public static class SettingsManager {
