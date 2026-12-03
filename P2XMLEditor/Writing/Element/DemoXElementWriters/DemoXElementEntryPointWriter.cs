@@ -21,7 +21,7 @@ public class DemoXElementEntryPointWriter : IDemoXElementWriter<EntryPoint> {
 		obj.Add(
 			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
 			element.ActionLine != null ? new XElement("ActionLine", element.ActionLine.Id) : null,
-			element.Parent.HasValue ? new XElement("Parent", element.Parent.Value.Id) : null,
+			element.Parent.HasValue && !element.ParentWasInferred ? new XElement("Parent", element.Parent.Value.Id) : null,
 			CreateGuidElement(element.Id)
 		);
 
