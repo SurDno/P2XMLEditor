@@ -26,7 +26,8 @@ public class AlphaXElementMindMapLinkLoader : IParser<RawMindMapLinkData> {
 				Id = id,
 				ParentId = ulong.Parse(element.Element("Parent")!.Value),
 				SourceId = ulong.Parse(element.Element("Source")!.Value),
-				DestinationId = ulong.Parse(element.Element("Destination")!.Value)
+				DestinationId = ulong.Parse(element.Element("Destination")!.Value),
+				Name = element.Element("Name")?.Value
 			};
 
 			raws.Add(raw);

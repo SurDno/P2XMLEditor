@@ -18,6 +18,7 @@ public struct RawMindMapNodeData {
 	public ulong[]? OutputLinkIds;
 	public string Name;
 	public ulong ParentId;
+	public string? Owner; // Alpha-only, verbatim (null when absent)
 
 	public override int GetHashCode() => Id.GetHashCode();
 }

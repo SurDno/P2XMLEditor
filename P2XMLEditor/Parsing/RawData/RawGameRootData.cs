@@ -19,6 +19,11 @@ public struct RawGameRootData {
 	public (string, ulong)[] CustomParamIds;
 	public (string, ulong)[] StandartParamIds;
 	public string Name;
+	// Demo/Alpha editor-side fields, kept verbatim (null when absent).
+	public string[]? CustomTypeIds;
+	public string? SaveToXMLTime;
+	public string[]? CacheInfo;
+	public string[]? GameTextObjectIds;
 
 	public override int GetHashCode() => Id.GetHashCode();
 }

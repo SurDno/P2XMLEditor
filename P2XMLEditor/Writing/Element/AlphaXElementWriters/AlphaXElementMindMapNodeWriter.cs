@@ -33,6 +33,7 @@ public class AlphaXElementMindMapNodeWriter : IAlphaXElementWriter<MindMapNode> 
 			obj.Add(new XElement("NodeNameText", element.NodeNameText.Id));
 		if (element.NodeDescriptionText != null)
 			obj.Add(new XElement("NodeDescriptionText", element.NodeDescriptionText.Id));
+		if (element.Owner != null) obj.Add(new XElement("Owner", element.Owner));
 		if (element.GraphPosition.HasValue) {
 			obj.Add(new XElement("GraphPosition", $"{{X={element.GraphPosition.Value.X},Y={element.GraphPosition.Value.Y}}}"));
 		}
