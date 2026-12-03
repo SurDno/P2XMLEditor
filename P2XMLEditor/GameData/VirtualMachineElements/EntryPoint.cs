@@ -18,7 +18,16 @@ public class EntryPoint(ulong id) : VmElement(id), IFiller<RawEntryPointData> {
 	public string Name { get; set; }
 	public bool Default { get; set; } = true;
 	public ActionLine? ActionLine { get; set; }
-	public VmEither<State, Graph, Branch, Speech, Talking>? Parent { get; set; }
+	// Any assignment clears ParentWasInferred: a parent set by hand is real data and must be
+	// written. FillFromRawData assigns Parent first and re-sets the flag afterwards.
+	public VmEither<State, Graph, Branch, Speech, Talking>? Parent {
+		get => _parent;
+		set {
+			_parent = value;
+			ParentWasInferred = false;
+		}
+	}
+	private VmEither<State, Graph, Branch, Speech, Talking>? _parent;
 	// Demo/alpha only. Resolved when the raw value names an entry point; the raw text is kept
 	// either way so an unresolvable value still round-trips.
 	public EntryPoint? AssociatedEntryPoint { get; set; }
