@@ -17,6 +17,7 @@ public class DemoXElementStateWriter : IDemoXElementWriter<State> {
 		if (!settings.RemoveDefaultValueTypes || element.IgnoreBlock) obj.Add(CreateDemoBoolElement("IgnoreBlock", element.IgnoreBlock));
 
 		obj.Add(new XElement("Owner", element.Owner.Id));
+		obj.Add(CreateGraphPointElement("GraphPosition", element.GraphPosition));
 
 		obj.Add(
 			CreateDemoListElementAsLong("InputLinks", element.InputLinks?.Select(l => l.Id) ?? []),

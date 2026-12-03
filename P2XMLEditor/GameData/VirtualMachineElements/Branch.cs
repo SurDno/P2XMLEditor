@@ -25,6 +25,7 @@ public class Branch(ulong id) : VmElement(id), IGraphElement, IFiller<RawBranchD
 	public List<GraphLink>? InputLinks { get; set; }
 	public List<GraphLink>? OutputLinks { get; set; }
 	public ParameterHolder Owner { get; set; }
+	public (int X, int Y)? GraphPosition { get; set; }
 	public string Name { get; set; }
 	public bool IgnoreBlock { get; set; }
 	public bool Initial { get; set; }
@@ -91,6 +92,7 @@ public class Branch(ulong id) : VmElement(id), IGraphElement, IFiller<RawBranchD
 				OutputLinks.Add(vm.GetElement<GraphLink>(outputLinkId));
 		}
 		Initial = data.Initial;
+		GraphPosition = data.GraphPosition;
 		Name = data.Name;
 	}
 	

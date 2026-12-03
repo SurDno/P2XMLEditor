@@ -46,6 +46,8 @@ public class AlphaXElementSpeechLoader : IParser<RawSpeechData> {
 				Initial = element.Element("Initial") != null
 					? bool.Parse(element.Element("Initial")!.Value)
 					: false,
+				GraphPosition = ParseGraphPoint(element.Element("GraphPosition")),
+				GraphPlacement = element.Element("GraphPlacement")?.Value,
 				Name = element.Element("Name")!.Value,
 				ParentId = ulong.Parse(element.Element("Parent")!.Value)
 			};

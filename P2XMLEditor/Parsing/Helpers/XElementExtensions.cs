@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using System.Xml.Linq;
@@ -32,6 +33,19 @@ public static class XElementExtensions {
 			float.Parse(parts[1].Replace(',', '.')), 
 			float.Parse(parts[2].Replace(',', '.'))
 		);
+	}
+
+	/// <summary>A layout point as the Demo/Alpha editors store it, "{X=32,Y=-41}"; null when absent or unreadable.</summary>
+	public static (int X, int Y)? ParseGraphPoint(XElement? element) {
+		if (element == null) return null;
+		var parts = element.Value.Trim().Trim('{', '}').Split(',');
+		if (parts.Length != 2) return null;
+		var xs = parts[0].Split('=');
+		var ys = parts[1].Split('=');
+		if (xs.Length != 2 || ys.Length != 2) return null;
+		if (!int.TryParse(xs[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var x)) return null;
+		if (!int.TryParse(ys[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var y)) return null;
+		return (x, y);
 	}
 
 	public static TimeSpan ParseTimeSpan(XElement element) => ParseTimeSpan(element.Value);

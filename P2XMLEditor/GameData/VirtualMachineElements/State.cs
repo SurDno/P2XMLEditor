@@ -20,6 +20,7 @@ public class State(ulong id) : VmElement(id), IFiller<RawStateData>, IGraphEleme
 	public List<GraphLink>? InputLinks { get; set; }
 	public List<GraphLink>? OutputLinks { get; set; }
 	public ParameterHolder Owner { get; set; }
+	public (int X, int Y)? GraphPosition { get; set; }
 	public string Name { get; set; }
 	public bool IgnoreBlock { get; set; }
 	public bool Initial { get; set; }
@@ -39,6 +40,7 @@ public class State(ulong id) : VmElement(id), IFiller<RawStateData>, IGraphEleme
 			foreach (var entrypoint in data.OutputLinkIds)
 			  OutputLinks.Add(vm.GetElement<GraphLink>(entrypoint));
 		Initial = data.Initial;
+		GraphPosition = data.GraphPosition;
 		Name = data.Name;
 		Parent = vm.GetElement<Graph>(data.ParentId);
 	}

@@ -37,6 +37,7 @@ public class AlphaXElementStateLoader : IParser<RawStateData> {
 				Initial = element.Element("Initial") != null
 					? bool.Parse(element.Element("Initial")!.Value)
 					: false,
+				GraphPosition = ParseGraphPoint(element.Element("GraphPosition")),
 				Name = element.Element("Name")!.Value,
 				ParentId = ulong.Parse(element.Element("Parent")!.Value)
 			};

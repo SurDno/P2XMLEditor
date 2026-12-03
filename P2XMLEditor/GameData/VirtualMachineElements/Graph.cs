@@ -28,6 +28,7 @@ public class Graph(ulong id) : VmElement(id), IFiller<RawGraphData>, IGraphEleme
 	public List<GraphLink>? InputLinks { get; set; }
 	public List<GraphLink>? OutputLinks { get; set; }
 	public ParameterHolder Owner { get; set; }
+	public (int X, int Y)? GraphPosition { get; set; }
 	public string Name { get; set; }
 	public bool IgnoreBlock { get; set; }
 	public bool Initial { get; set; }
@@ -43,6 +44,7 @@ public class Graph(ulong id) : VmElement(id), IFiller<RawGraphData>, IGraphEleme
 		InputLinks = data.InputLinkIds?.Select(vm.GetElement<GraphLink>).ToList() ?? [];
 		OutputLinks = data.OutputLinkIds?.Select(vm.GetElement<GraphLink>).ToList() ?? [];
 		Initial = data.Initial;
+		GraphPosition = data.GraphPosition;
 		Name = data.Name;
 		Parent = vm.GetElement<ParameterHolder, Graph>(data.ParentId);
 		if (data.SubstituteGraphId.HasValue)

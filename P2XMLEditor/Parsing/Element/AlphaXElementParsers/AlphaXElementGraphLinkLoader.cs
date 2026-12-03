@@ -34,6 +34,7 @@ public class AlphaXElementGraphLinkLoader : IParser<RawGraphLinkData> {
 				DestEntryPointIndex = int.Parse(element.Element("DestEntryPointIndex")!.Value),
 				SourceParams = ParseDemoList(element, "SourceParamNames").ToArray(),
 				Enabled = element.Element("Enabled")?.Let(ParseBool) ?? false,
+				FreePoint = ParseGraphPoint(element.Element("FreePoint")),
 				Name = element.Element("Name")!.Value,
 				ParentId = ulong.Parse(element.Element("Parent")!.Value)
 			};

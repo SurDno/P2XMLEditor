@@ -22,6 +22,7 @@ public class DemoXElementGraphWriter : IDemoXElementWriter<Graph> {
 		if (!settings.RemoveDefaultValueTypes || element.IgnoreBlock) obj.Add(CreateDemoBoolElement("IgnoreBlock", element.IgnoreBlock));
 
 		obj.Add(new XElement("Owner", element.Owner.Id));
+		obj.Add(CreateGraphPointElement("GraphPosition", element.GraphPosition));
 
 		if (element.InputParams?.Any() == true) {
 			var list = new XElement("InputParamsInfo.List");

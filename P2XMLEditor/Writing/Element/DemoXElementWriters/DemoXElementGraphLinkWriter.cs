@@ -17,7 +17,8 @@ public class DemoXElementGraphLinkWriter : IDemoXElementWriter<GraphLink> {
 			new XElement("Source", element.Source?.Id ?? 0),
 			new XElement("Destination", element.Destination?.Id ?? 0),
 			new XElement("SourceExitPointIndex", element.SourceExitPointIndex),
-			new XElement("DestEntryPointIndex", element.DestEntryPointIndex)
+			new XElement("DestEntryPointIndex", element.DestEntryPointIndex),
+			CreateGraphPointElement("FreePoint", element.FreePoint)
 		);
 
 		// The arguments the link carries into what it enters. The loader read them; the writer left
