@@ -53,8 +53,10 @@ public class AlphaXElementParsingExecutor : ParsingExecutor {
 
 			var span = CollectionsMarshal.AsSpan(EntryPoints);
 			for (var i = 0; i < span.Length; i++)
-				if (span[i].ParentId == 0 && pointOwner.TryGetValue(span[i].Id, out var owner))
+				if (span[i].ParentId == 0 && pointOwner.TryGetValue(span[i].Id, out var owner)) {
 					span[i].ParentId = owner;
+					span[i].ParentWasInferred = true;
+				}
 		}
 	}
 

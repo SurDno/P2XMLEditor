@@ -8,6 +8,8 @@ public struct RawEntryPointData {
 	public bool Default;
 	public ulong? ActionLineId;
 	public ulong? ParentId;
+	// Alpha only: set when ParentId was reconstructed after load rather than read from the data.
+	public bool ParentWasInferred;
 	public string? AssociatedEntryPoint; // demo/alpha only, kept verbatim
 
 	public override int GetHashCode() => Id.GetHashCode();

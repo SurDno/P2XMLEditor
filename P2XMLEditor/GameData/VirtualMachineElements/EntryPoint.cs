@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml.Linq;
 using P2XMLEditor.Core;
 using P2XMLEditor.Data;
@@ -22,6 +23,9 @@ public class EntryPoint(ulong id) : VmElement(id), IFiller<RawEntryPointData> {
 	// either way so an unresolvable value still round-trips.
 	public EntryPoint? AssociatedEntryPoint { get; set; }
 	public string? AssociatedEntryPointRaw { get; set; }
+	// True when the Parent was reconstructed after an alpha load rather than present in the data;
+	// the Alpha/Demo writers then omit <Parent> so the output matches the source.
+	public bool ParentWasInferred { get; set; }
 
 
 	public void FillFromRawData(RawEntryPointData data, VirtualMachine vm) {
@@ -29,6 +33,7 @@ public class EntryPoint(ulong id) : VmElement(id), IFiller<RawEntryPointData> {
 		Default = data.Default;
 		ActionLine = data.ActionLineId.HasValue ? vm.GetElement<ActionLine>(data.ActionLineId.Value) : null;
 		Parent = data.ParentId.HasValue ? (VmEither<State, Graph, Branch, Speech, Talking>?)vm.GetElement<State, Graph, Branch, Speech, Talking>(data.ParentId.Value) : null;
+		ParentWasInferred = data.ParentWasInferred && Parent != null;
 		AssociatedEntryPointRaw = data.AssociatedEntryPoint;
 		AssociatedEntryPoint = ulong.TryParse(data.AssociatedEntryPoint, out var assocId)
 			? vm.GetNullableElement(assocId) as EntryPoint
@@ -52,6 +57,14 @@ public class EntryPoint(ulong id) : VmElement(id), IFiller<RawEntryPointData> {
 	public override void OnDestroy(VirtualMachine vm) {
 		if (ActionLine != null)
 			vm.RemoveElement(ActionLine);
+
+		foreach (var other in vm.GetElementsByType<EntryPoint>().ToList()) {
+			if (other == this) continue;
+			if (other.AssociatedEntryPoint == this || other.AssociatedEntryPointRaw == Id.ToString()) {
+				other.AssociatedEntryPoint = null;
+				other.AssociatedEntryPointRaw = null;
+			}
+		}
 			
 		if (Parent?.Element is IGraphElement graphElement) {
 			graphElement.EntryPoints?.Remove(this);
