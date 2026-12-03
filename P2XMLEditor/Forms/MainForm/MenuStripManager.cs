@@ -292,7 +292,13 @@ public class MenuStripManager {
 		   MessageBox.Show("No virtual machine loaded.", "Validate VM", MessageBoxButtons.OK, MessageBoxIcon.Information);
 		   return;
 	   }
-	   var issues = VmValidator.RunAll(vm);
+	   // Runs off the UI thread behind a modal progress dialog (cancellable, per-check timing logged).
+	   List<ValidationIssue>? issues;
+	   using (var progress = new ValidationProgressForm(vm)) {
+		   if (progress.ShowDialog(_mainForm) != DialogResult.OK) return;
+		   issues = progress.Issues;
+	   }
+	   if (issues == null) return;
 	   new ValidationResultsForm(_mainForm, vm, issues).Show(_mainForm);
    }
 
