@@ -27,7 +27,13 @@ public enum SlotValueForm {
 	BehaviorVariable,
 
 	/// <summary>A key in the player profile (Saves/Profiles.xml), written as a plain string.</summary>
-	ProfileKey
+	ProfileKey,
+
+	/// <summary>
+	/// A string the engine splits into a list (template names, tags, roots, flags...). The
+	/// constraint's <see cref="SlotConstraint.ListFormat"/> says exactly how.
+	/// </summary>
+	DelimitedList
 }
 
 /// <summary>
@@ -38,7 +44,9 @@ public enum SlotValueForm {
 /// <param name="RequiredComponent">
 /// A component the object must have, or None for no restriction.
 /// </param>
-public sealed record SlotConstraint(SlotValueForm Form, VmComponent RequiredComponent = VmComponent.None);
+/// <param name="ListFormat">For <see cref="SlotValueForm.DelimitedList"/>, how the string splits.</param>
+public sealed record SlotConstraint(SlotValueForm Form, VmComponent RequiredComponent = VmComponent.None,
+	DelimitedListFormat? ListFormat = null);
 
 /// <summary>
 /// Per-function narrowing of what an argument accepts.
@@ -113,5 +121,91 @@ public static class FunctionSlotOverrides {
 	};
 
 	public static SlotConstraint? For(string functionName, string slotName) =>
-		Overrides.GetValueOrDefault((functionName, slotName));
+		ListSlots.GetValueOrDefault((functionName, slotName)) ?? Overrides.GetValueOrDefault((functionName, slotName));
+
+	private static SlotConstraint List(DelimitedListFormat format, VmComponent required = VmComponent.None) =>
+		new(SlotValueForm.DelimitedList, required, format);
+
+	/// <summary>
+	/// String slots the engine splits into a list, keyed like <see cref="Overrides"/> and
+	/// consulted first. The generated property names are not always the engine's — several
+	/// functions carry names shifted off by one — so every entry was matched to the engine
+	/// signature by position, not by name; the parse each format mirrors is documented on
+	/// <see cref="DelimitedListFormat"/>. Every corpus value of every slot listed here splits
+	/// and re-joins byte-identically.
+	///
+	/// The Market.SetMultiStorables* name slots are listed here too, and so take precedence
+	/// over their Name entry above: the corpus writes several ';'-joined names there.
+	/// </summary>
+	private static readonly Dictionary<(string Function, string Slot), SlotConstraint> ListSlots = new() {
+		// itemTemplatesNames
+		[("GlobalMarketManager.SetBaseItemTradePrices", "ItemEntity")] = List(DelimitedListFormat.StorableNames, VmComponent.Storable),
+		[("GlobalMarketManager.SetBaseItemTradePriceFactors", "ItemEntity")] = List(DelimitedListFormat.StorableNames, VmComponent.Storable),
+		[("GlobalMarketManager.SetItemStackCount", "ItemTemplatesNames")] = List(DelimitedListFormat.StorableNames, VmComponent.Storable),
+		[("Market.SetMultiStorablesFixedPrices", "StorageGroup")] = List(DelimitedListFormat.StorableNames, VmComponent.Storable),
+		[("Market.SetMultiStorablesPricesFactor", "StorageGroup")] = List(DelimitedListFormat.StorableNames, VmComponent.Storable),
+
+		// GlobalStorageManager: (storagesRootInfo, storageTags, storageTypes)
+		[("GlobalStorageManager.FreeStorages", "StorageGroup")] = List(DelimitedListFormat.RootPathList),
+		[("GlobalStorageManager.FreeStorages", "Probability")] = List(DelimitedListFormat.MultiTagList),
+		[("GlobalStorageManager.FreeStorages", "Source")] = List(DelimitedListFormat.TagList),
+		[("GlobalStorageManager.FreeStoragesAssync", "StoragesRootInfo")] = List(DelimitedListFormat.RootPathList),
+		[("GlobalStorageManager.FreeStoragesAssync", "StorageTags")] = List(DelimitedListFormat.MultiTagList),
+		[("GlobalStorageManager.FreeStoragesAssync", "StorageTypes")] = List(DelimitedListFormat.TagList),
+		[("GlobalStorageManager.ResetTags", "StorageGroup")] = List(DelimitedListFormat.RootPathList),
+		// (storagesRootInfo, storagTagDistributionInfo, storageTypes)
+		[("GlobalStorageManager.SetTagsDistribution", "StoragesRootInfo")] = List(DelimitedListFormat.RootPathList),
+		[("GlobalStorageManager.SetTagsDistribution", "StoragTagDistributionInfo")] = List(DelimitedListFormat.TagDistribution),
+		[("GlobalStorageManager.SetTagsDistribution", "StorageTypes")] = List(DelimitedListFormat.TagList),
+		// (storagesRootInfo, storageTags, containerTypes, storagTagDistributionInfo, storageTypes)
+		[("GlobalStorageManager.SetContainerTagsDistribution", "StorageGroup")] = List(DelimitedListFormat.RootPathList),
+		[("GlobalStorageManager.SetContainerTagsDistribution", "MinCount")] = List(DelimitedListFormat.MultiTagList),
+		[("GlobalStorageManager.SetContainerTagsDistribution", "MaxCount")] = List(DelimitedListFormat.TagList),
+		[("GlobalStorageManager.SetContainerTagsDistribution", "Tags")] = List(DelimitedListFormat.TagDistribution),
+		[("GlobalStorageManager.SetContainerTagsDistribution", "Weights")] = List(DelimitedListFormat.TagList),
+		[("GlobalStorageManager.SetContainerTagsComplexDistribution", "StoragesRootInfo")] = List(DelimitedListFormat.RootPathList),
+		[("GlobalStorageManager.SetContainerTagsComplexDistribution", "StorageTags")] = List(DelimitedListFormat.MultiTagList),
+		[("GlobalStorageManager.SetContainerTagsComplexDistribution", "ContainerTypes")] = List(DelimitedListFormat.TagList),
+		[("GlobalStorageManager.SetContainerTagsComplexDistribution", "StoragTagDistributionInfo")] = List(DelimitedListFormat.TagDistribution),
+		[("GlobalStorageManager.SetContainerTagsComplexDistribution", "StorageTypes")] = List(DelimitedListFormat.TagList),
+		// (storagesRootInfo, storageTags, containerTypes, containerTags, containerParamsData, storageTypes)
+		[("GlobalStorageManager.SetStorageContainerParams", "StorageGroup")] = List(DelimitedListFormat.RootPathList),
+		[("GlobalStorageManager.SetStorageContainerParams", "MinItems")] = List(DelimitedListFormat.MultiTagList),
+		[("GlobalStorageManager.SetStorageContainerParams", "MaxItems")] = List(DelimitedListFormat.TagList),
+		[("GlobalStorageManager.SetStorageContainerParams", "Title")] = List(DelimitedListFormat.MultiTagList),
+		[("GlobalStorageManager.SetStorageContainerParams", "OpenAction")] = List(DelimitedListFormat.ParamsArray),
+		[("GlobalStorageManager.SetStorageContainerParams", "FurnitureTemplates")] = List(DelimitedListFormat.TagList),
+		// (storagesRootInfo, storageTags, sMinValue, sMaxValue, itemTemplateGuidStr, storageTypes)
+		[("GlobalStorageManager.AddItemsToStorages", "StoragesRootInfo")] = List(DelimitedListFormat.RootPathList),
+		[("GlobalStorageManager.AddItemsToStorages", "StorageTags")] = List(DelimitedListFormat.MultiTagList),
+		[("GlobalStorageManager.AddItemsToStorages", "StorageTypes")] = List(DelimitedListFormat.TagList),
+		// (storagesRootInfo, storageTags, containerTypes, containerTags, itemTemplateGuidStr, storageTypes)
+		[("GlobalStorageManager.AddItemsToStoragesLinear", "StoragesRootInfo")] = List(DelimitedListFormat.RootPathList),
+		[("GlobalStorageManager.AddItemsToStoragesLinear", "StorageTags")] = List(DelimitedListFormat.MultiTagList),
+		[("GlobalStorageManager.AddItemsToStoragesLinear", "ContainerTypes")] = List(DelimitedListFormat.TagList),
+		[("GlobalStorageManager.AddItemsToStoragesLinear", "ContainerTags")] = List(DelimitedListFormat.MultiTagList),
+		[("GlobalStorageManager.AddItemsToStoragesLinear", "StorageTypes")] = List(DelimitedListFormat.TagList),
+
+		// GlobalDoorsManager: gatesRootInfo, and SetGatesAllStates' gateStatuses
+		[("GlobalDoorsManager.SetGatesOpeningState", "GatesRootInfo")] = List(DelimitedListFormat.RootPathList),
+		[("GlobalDoorsManager.SetGatesLockState", "GatesRootInfo")] = List(DelimitedListFormat.RootPathList),
+		[("GlobalDoorsManager.SetGatesAllStates", "GatesRootInfo")] = List(DelimitedListFormat.RootPathList),
+		[("GlobalDoorsManager.SetGatesAllStates", "GateStatuses")] = List(DelimitedListFormat.BoolStatuses),
+
+		// GameComponent group operations
+		[("GameComponent.ResetCustomTags", "RootInfo")] = List(DelimitedListFormat.RootPathList),
+		[("GameComponent.ProcessCustomGroupObjectAction", "StoragesRootInfo")] = List(DelimitedListFormat.RootPathList),
+		[("GameComponent.SetCustomTagsDistribution", "Context")] = List(DelimitedListFormat.RootPathList),
+		[("GameComponent.SetCustomTagsDistribution", "Distribution")] = List(DelimitedListFormat.TagDistribution),
+		[("GameComponent.SetCustomGroupObjectStatuses", "StoragesRootInfo")] = List(DelimitedListFormat.RootPathList),
+		[("GameComponent.SetCustomGroupObjectStatuses", "ObjectStatusesData")] = List(DelimitedListFormat.BoolStatuses),
+		// (storagesRootInfo, funcComponentName, tags, customTags, actionInfo | objectStatusesData, operationVolume)
+		[("GameComponent.ProcessCustomVarGroupObjectAction", "GroupName")] = List(DelimitedListFormat.RootPathList),
+		[("GameComponent.ProcessCustomVarGroupObjectAction", "ParamA")] = List(DelimitedListFormat.MultiTagList),
+		[("GameComponent.ProcessCustomVarGroupObjectAction", "ParamB")] = List(DelimitedListFormat.MultiTagList),
+		[("GameComponent.SetCustomVarGroupObjectStatuses", "GroupName")] = List(DelimitedListFormat.RootPathList),
+		[("GameComponent.SetCustomVarGroupObjectStatuses", "ParamA")] = List(DelimitedListFormat.MultiTagList),
+		[("GameComponent.SetCustomVarGroupObjectStatuses", "ValueA")] = List(DelimitedListFormat.MultiTagList),
+		[("GameComponent.SetCustomVarGroupObjectStatuses", "ParamB")] = List(DelimitedListFormat.BoolStatuses)
+	};
 }

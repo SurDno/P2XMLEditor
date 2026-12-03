@@ -85,6 +85,7 @@ public sealed class ParameterSourceEditor : UserControl {
 	private readonly ComboBox _named;
 	private readonly Button _pick;
 	private readonly Button _context;
+	private readonly Button _listEdit;
 	private readonly TableLayoutPanel _layout;
 
 	private VmTypeInfo? _expectedType;
@@ -151,6 +152,7 @@ public sealed class ParameterSourceEditor : UserControl {
 
 		_valueHost = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 6, 0) };
 		_valueHost.Controls.AddRange([_literal, _choice, _named, _reference]);
+		_listEdit = CreateListEditButton();
 
 		_extra = new ComboBox {
 			Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDown, IntegralHeight = false,
@@ -561,6 +563,7 @@ public sealed class ParameterSourceEditor : UserControl {
 		_context.Visible = showContext;
 		_pick.Visible = showReference;
 		if (showContext) _context.Text = ContextLabel();
+		UpdateListEditButton(kind);
 
 		// A column that holds nothing takes no width, so a literal gets the whole row and an
 		// object reference has its Select button flush against the value.
@@ -936,6 +939,48 @@ public sealed class ParameterSourceEditor : UserControl {
 		}
 
 		return _vm.AllParameterHolders();
+	}
+
+	// ---------------------------------------------------------------- delimited lists
+
+	/// <summary>
+	/// The "…" beside a literal the engine splits into a list. Added after the value controls
+	/// so it docks to the right edge first and the literal box fills what is left.
+	/// </summary>
+	private Button CreateListEditButton() {
+		var button = new Button { Dock = DockStyle.Right, Width = 30, Text = "…", Visible = false, Margin = Padding.Empty };
+		button.Click += (_, _) => EditList();
+		_valueHost.Controls.Add(button);
+		return button;
+	}
+
+	private DelimitedListFormat? ListFormat =>
+		_constraint is { Form: SlotValueForm.DelimitedList, ListFormat: { } format } ? format : null;
+
+	private void UpdateListEditButton(ParameterSourceKind kind) =>
+		_listEdit.Visible = ListFormat != null && kind is ParameterSourceKind.Literal or ParameterSourceKind.Raw;
+
+	/// <summary>
+	/// Opens the row editor on the literal. The text is only replaced when the dialog produced
+	/// something different, so opening and confirming leaves an untouched slot untouched.
+	/// </summary>
+	private void EditList() {
+		var format = ListFormat;
+		if (format == null) return;
+		var current = _literal.Text;
+		if (!format.CanSplit(current)) {
+			MessageBox.Show(FindForm(), $"This {format.Name.ToLowerInvariant()} uses a form the list editor does not take apart; edit it as text.",
+				"Edit list", MessageBoxButtons.OK, MessageBoxIcon.Information);
+			return;
+		}
+
+		var names = format.Fields.Any(f => f.Kind == DelimitedFieldKind.StorableName)
+			? ConstrainedObjects().Select(o => o.Name)
+			: null;
+		using var dialog = new DelimitedListEditorForm(format, current, names);
+		if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
+		var edited = dialog.Value;
+		if (!string.Equals(edited, current, StringComparison.Ordinal)) _literal.Text = edited;
 	}
 
 	// ---------------------------------------------------------------- helpers
