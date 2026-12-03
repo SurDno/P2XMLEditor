@@ -20,6 +20,9 @@ public abstract class GameObject(ulong id) : ParameterHolder(id), IFiller<RawGam
 	public string? EngineTemplateId { get; set; }
 	public string? EngineBaseTemplateId { get; set; }
 	public bool Instantiated { get; set; }
+	// Demo/Alpha editor-side fields, kept verbatim so they survive a roundtrip (null when absent).
+	public string? EngineBaseTemplatePath { get; set; }
+	public string? EngineChildsData { get; set; }
 
 	
 	public void FillFromRawData(RawGameObjectData data, VirtualMachine vm) {
@@ -46,6 +49,11 @@ public abstract class GameObject(ulong id) : ParameterHolder(id), IFiller<RawGam
 		}
 		GameTimeContext = data.GameTimeContext;
 		Name = data.Name;
+		BlueprintCategory = data.BlueprintCategory;
+		GameTextObjects = data.GameTextObjects;
+		ParentFolder = data.ParentFolder;
+		EngineBaseTemplatePath = data.EngineBaseTemplatePath;
+		EngineChildsData = data.EngineChildsData;
 		Parent = vm.GetElement<ParameterHolder>(data.ParentId);
 		InheritanceInfo = data.InheritanceInfo?.ToList();
 		Events = [];

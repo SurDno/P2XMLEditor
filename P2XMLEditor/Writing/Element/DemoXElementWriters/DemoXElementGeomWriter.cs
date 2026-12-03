@@ -14,6 +14,7 @@ public class DemoXElementGeomWriter : IDemoXElementWriter<Geom> {
 		var obj = CreateDemoBaseElement(element.Id);
 
 		if (element.Static.HasValue && (!settings.RemoveDefaultValueTypes || element.Static.Value)) obj.Add(CreateDemoBoolElement("Static", element.Static.Value));
+		if (element.BlueprintCategory != null) obj.Add(new XElement("BlueprintCategory", element.BlueprintCategory));
 
 		obj.Add(CreateDemoListElementAsLong("FunctionalComponents", element.FunctionalComponents?.Select(c => c.Id) ?? []));
 		
@@ -22,12 +23,16 @@ public class DemoXElementGeomWriter : IDemoXElementWriter<Geom> {
 
 		obj.Add(CreateDemoDictAsLong("StandartParams", element.StandartParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
 		obj.Add(CreateDemoDictAsLong("CustomParams", element.CustomParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
+		if (element.GameTextObjects != null)
+			obj.Add(new XElement("GameTextObjects.List",
+				XElement.Parse("<r>" + element.GameTextObjects + "</r>").Nodes()));
 		
 		obj.Add(CreateDemoStringElement("GameTimeContext", element.GameTimeContext));
 		obj.Add(CreateDemoStringElement("Name", element.Name));
 		
 		if (element.Parent != null)
 			obj.Add(new XElement("Parent", element.Parent.Id));
+		if (element.ParentFolder != null) obj.Add(new XElement("ParentFolder", element.ParentFolder));
 
 		obj.Add(CreateDemoScalarList("InheritanceInfo", element.InheritanceInfo));
 		obj.Add(CreateDemoListElementAsLong("Events", element.Events?.Select(e => e.Id) ?? []));
@@ -38,6 +43,8 @@ public class DemoXElementGeomWriter : IDemoXElementWriter<Geom> {
 			CreateDemoStringElement("EngineTemplateID", element.EngineTemplateId),
 			CreateDemoStringElement("EngineBaseTemplateID", element.EngineBaseTemplateId)
 		);
+		if (element.EngineBaseTemplatePath != null) obj.Add(new XElement("EngineBaseTemplatePath", element.EngineBaseTemplatePath));
+		if (element.EngineChildsData != null) obj.Add(new XElement("EngineChildsData", element.EngineChildsData));
 
 		if (!settings.RemoveDefaultValueTypes || element.Instantiated) obj.Add(CreateDemoBoolElement("Instantiated", element.Instantiated));
 

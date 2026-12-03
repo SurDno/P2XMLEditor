@@ -16,6 +16,9 @@ public class Blueprint(ulong id) : ParameterHolder(id), IFiller<RawBlueprintData
 		CustomParams = data.CustomParamIds.ToDictionary(kv => kv.Item1, kv => vm.GetElement<Parameter>(kv.Item2));
 		GameTimeContext = data.GameTimeContext;
 		Name = data.Name;
+		BlueprintCategory = data.BlueprintCategory;
+		GameTextObjects = data.GameTextObjects;
+		ParentFolder = data.ParentFolder;
 		Parent = data.ParentId.HasValue ? vm.GetElement<ParameterHolder>(data.ParentId.Value) : null;
 		InheritanceInfo = data.InheritanceInfo?.ToList();
 		Events = data.EventIds?.Select(vm.GetElement<Event>).ToList();

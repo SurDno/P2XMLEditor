@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using P2XMLEditor.Helper;
@@ -32,6 +33,12 @@ public class AlphaXElementGameObjectLoader : IParser<RawGameObjectData> {
 				GameTimeContext = element.Element("GameTimeContext")?.Value,
 				Name = element.Element("Name")!.Value,
 				ParentId = ulong.Parse(element.Element("Parent")!.Value),
+				BlueprintCategory = element.Element("BlueprintCategory")?.Value,
+				GameTextObjects = element.Element("GameTextObjects.List") is { } gto ?
+					string.Concat(gto.Nodes().Select(n => n.ToString(SaveOptions.DisableFormatting))) : null,
+				ParentFolder = element.Element("ParentFolder")?.Value,
+				EngineBaseTemplatePath = element.Element("EngineBaseTemplatePath")?.Value,
+				EngineChildsData = element.Element("EngineChildsData")?.Value,
 				InheritanceInfo = ParseDemoScalarList(element, "InheritanceInfo"),
 				EventIds = ParseDemoListAsUlong(element, "Events").ToArray(),
 				ChildObjectIds = ParseDemoListAsUlong(element, "ChildObjects").ToArray(),

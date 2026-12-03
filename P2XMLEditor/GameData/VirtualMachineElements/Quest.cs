@@ -22,6 +22,9 @@ public class Quest(ulong id) : ParameterHolder(id), IFiller<RawQuestData> {
 		CustomParams = data.CustomParamIds.ToDictionary(kvp => kvp.Item1, kvp => vm.GetElement<Parameter>(kvp.Item2));
 		GameTimeContext = data.GameTimeContext;
 		Name = data.Name;
+		BlueprintCategory = data.BlueprintCategory;
+		GameTextObjects = data.GameTextObjects;
+		ParentFolder = data.ParentFolder;
 		Parent = vm.GetElement<ParameterHolder>(data.ParentId);
 		InheritanceInfo = data.InheritanceInfo?.ToList() ?? [];
 		Events = data.EventIds != null ? data.EventIds.Select(vm.GetElement<Event>).ToList() : [];
