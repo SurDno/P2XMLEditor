@@ -66,7 +66,11 @@ public class Branch(ulong id) : VmElement(id), IGraphElement, IFiller<RawBranchD
 		return branch;
 	}
 
+	// Demo/Alpha-only: Comments.List inner XML, preserved verbatim for roundtrip (null when absent).
+	public string? CommentsList { get; set; } = "";
+
 	public void FillFromRawData(RawBranchData data, VirtualMachine vm) {
+		CommentsList = data.CommentsList ?? "";
 		BranchConditions = [];
 		if (data.BranchConditionIds != null) {
 			foreach (var branchConditionId in data.BranchConditionIds)

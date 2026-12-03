@@ -31,6 +31,7 @@ public class MindMapNode(ulong id) : VmElement(id), IFiller<RawMindMapNodeData>,
 	public GameString? NodeDescriptionText { get; set; } // Demo-only
 	public (int X, int Y)? GraphPosition { get; set; } // Demo-only
 	public bool? Initial { get; set; } // Demo-only
+	public string? Owner { get; set; } // Alpha-only, verbatim (null when absent)
 
 	public static MindMapNode New(VirtualMachine vm, ulong id, VmElement parent) {
 		var node = new MindMapNode(id) {
@@ -46,7 +47,11 @@ public class MindMapNode(ulong id) : VmElement(id), IFiller<RawMindMapNodeData>,
 		return node;
 	}
 	
+	// Demo/Alpha-only: Comments.List inner XML, preserved verbatim for roundtrip (null when absent).
+	public string? CommentsList { get; set; }
+
 	public void FillFromRawData(RawMindMapNodeData data, VirtualMachine vm) {
+		CommentsList = data.CommentsList;
 		Name = data.Name;
 		Parent = vm.GetElement<MindMap>(data.ParentId);
 		LogicMapNodeType = data.LogicMapNodeType;
@@ -73,6 +78,7 @@ public class MindMapNode(ulong id) : VmElement(id), IFiller<RawMindMapNodeData>,
 		NodeDescriptionText = data.NodeDescriptionTextId.HasValue ? vm.GetElement<GameString>(data.NodeDescriptionTextId.Value) : null;
 		GraphPosition = data.GraphPosition;
 		Initial = data.Initial;
+		Owner = data.Owner;
 	}
 
 	public override void OnDestroy(VirtualMachine vm) {

@@ -15,7 +15,7 @@ public class AlphaXElementMindMapLinkWriter : IAlphaXElementWriter<MindMapLink> 
 			new XElement("Source", element.Source.Id),
 			new XElement("Destination", element.Destination.Id),
 			new XElement("Enabled", "True"),
-			new XElement("Name"), // always present, always empty in the Alpha files
+			CreateDemoVerbatimElement("Name", element.Name),
 			new XElement("Parent", element.Parent.Id),
 			CreateGuidElement(element.Id)
 		);

@@ -30,21 +30,45 @@ public abstract class ParameterValue {
 
 		var id = ulong.Parse(value);
 		var element = vm.GetNullableElement<T>(id);
-		if (element == null && vm.ElementsById.GetValueOrDefault(id) == null) {
-			VmElement placeholder = typeof(T) == typeof(State) ? new StatePlaceholder(id) : new ParameterPlaceholder(id);
-			vm.Register(placeholder);
-			return new RefValue<T>(type, placeholder as T);
+		if (element != null) return new RefValue<T>(type, element);
+		// The id names something that is not a T (an IObjRef list element pointing at a non-object,
+		// say), or nothing at all and a placeholder stands in that is not a T either. Either way the
+		// id must survive: keep the element as the value's mistyped target rather than dropping it.
+		var existing = vm.ElementsById.GetValueOrDefault(id);
+		if (existing == null) {
+			existing = typeof(T) == typeof(State) ? new StatePlaceholder(id) : new ParameterPlaceholder(id);
+			vm.Register(existing);
 		}
-		return new RefValue<T>(type, element);
+		return existing is T typed
+			? new RefValue<T>(type, typed)
+			: new RefValue<T>(type, null) { MistypedElement = existing };
 	}
-	
+
 	public static ParameterValue? Create(VirtualMachine vm, VmTypeInfo typeInfo, string value) {
 		return Create(vm, typeInfo.Serialize(), value);
 	}
-	
+
+	/// <summary>
+	/// The name the value class is chosen by. A type may be qualified — "ISampleRef%IModel",
+	/// "IBlueprintRef%cf_Storable", "IStateRef%TalkingGraph" — or carry the trailing '%' the demo
+	/// and alpha formats put on a list element's type ("IBlueprintRef%", "System.String%"); either
+	/// way it holds the same kind of value as its base type. The full type string is still what
+	/// the value stores and writes back.
+	/// </summary>
+	private static string DispatchKey(string type) {
+		if (type.EndsWith('%')) type = type[..^1];
+		if (type == "IStateRef%TalkingGraph") return type;
+		var cut = type.IndexOf('%');
+		if (cut <= 0) return type;
+		return type[..cut] switch {
+			"ISampleRef" or "IStateRef" or "IBlueprintRef" => type[..cut],
+			_ => type
+		};
+	}
+
 	public static ParameterValue? Create(VirtualMachine vm, string type, string value) {
 		if (type == null) return null;
-		return type switch {
+		return DispatchKey(type) switch {
 			"System.Boolean" => new BasicValue<bool>(type, !string.IsNullOrEmpty(value) && bool.Parse(value)),
 			"System.Int32" => new BasicValue<int>(type, string.IsNullOrEmpty(value) ? 0 : int.Parse(value)),
 			"System.Single" => new BasicValue<float>(type, string.IsNullOrEmpty(value) ? 0f : float.Parse(value.Replace(",", "."), CultureInfo.InvariantCulture)),
@@ -55,6 +79,8 @@ public abstract class ParameterValue {
 			"ITextRef" => CreateRef<GameString>(vm, type, value),
 			"IObjRef" => CreateRef<ParameterHolder>(vm, type, value),
 			"IStateRef" => CreateRef<State>(vm, type, value),
+			// A talking-graph slot names a Talking, which the model does not class as a State.
+			"IStateRef%TalkingGraph" => CreateRef<Talking>(vm, type, value),
 			"ISampleRef" => CreateRef<Sample>(vm, type, value),
 			"IBehaviorObject" => CreateRef<Sample>(vm, type, value),
 			"ILipSyncObject" => CreateRef<Sample>(vm, type, value),
@@ -62,6 +88,7 @@ public abstract class ParameterValue {
 			"IBlueprintObject" => CreateRef<Sample>(vm, type, value, true),
 			"IBoundCharacterPlaceholder" => CreateRef<Sample>(vm, type, value),
 			"IModel" => CreateRef<Sample>(vm, type, value),
+			"IMapTooltipResource" => CreateRef<Sample>(vm, type, value),
 			"ICfRef" => CreateRef<FunctionalComponent>(vm, type, value),
 			"ISceneRef" => CreateRef<Scene>(vm, type, value),
 			"IQuestRef" => CreateRef<Quest>(vm, type, value),
@@ -101,11 +128,15 @@ public abstract class ParameterValue {
 			"DialogStringType" => new EnumValue<DialogStringEnum>(type, value.Deserialize<DialogStringEnum>()),
 			"MailState" => new EnumValue<MailStateEnum>(type, value.Deserialize<MailStateEnum>()),
 			
+			// The demo's list elements name a blueprint by its element id ("value_5629413637030701_type_IBlueprintRef%").
+			"IBlueprintRef" when !string.IsNullOrEmpty(value) && value.All(char.IsAsciiDigit)
+				=> CreateRef<ParameterHolder>(vm, type, value),
 			"IBlueprintRef" => new BasicValue<Guid>(type, string.IsNullOrEmpty(value) ? Guid.Empty : Guid.Parse(value)), // todo: POSSIBLY store the wrapper?
-			
+
 			"VMType" => new TypeInfoValue(type, VmTypeHelper.GetVmTypeInfo(value, vm)),
-			
+
 			// Dynamic types
+			"CommonList" => new CommonListValue(type, ParseCommonList(vm, value)),
 			_ when type.StartsWith("IObjRef%") => CreateRef<ParameterHolder>(vm, type, value),
 			_ when type.StartsWith("CommonList%") => new CommonListValue(type, ParseCommonList(vm, value)),
 			
@@ -168,10 +199,21 @@ public class UnknownValue(string type, string value) : ParameterValue {
 public class RefValue<T>(string type, T? value) : ParameterValue, IElementValue where T : VmElement {
 	public override string XmlType => type;
 	public bool SerializeAsGuid { get; set; }
-	public T? TypedValue { get; set; } = value;
-	public VmElement? Element => TypedValue;
+	private T? _typedValue = value;
+	public T? TypedValue {
+		get => _typedValue;
+		set { _typedValue = value; MistypedElement = null; }
+	}
+	/// <summary>
+	/// What the stored id names when that is not a T — an object id in a sample slot, a non-object in
+	/// an IObjRef list, a placeholder standing in for a missing sample. Kept so the id is written
+	/// back unchanged and stays visible to the reference finder and validation; cleared as soon as
+	/// a proper value is assigned.
+	/// </summary>
+	public VmElement? MistypedElement { get; set; }
+	public VmElement? Element => (VmElement?)TypedValue ?? MistypedElement;
 	public override string Serialize() => SerializeAsGuid ? (TypedValue as GameObject)?.EngineTemplateId ?? string.Empty
-		: TypedValue?.Id.ToString() ?? string.Empty;
+		: Element?.Id.ToString() ?? string.Empty;
 	public override bool Is<TVal>() => TypedValue is TVal;
 	public override TVal As<TVal>() => TypedValue is TVal v ? v : default!;
 }

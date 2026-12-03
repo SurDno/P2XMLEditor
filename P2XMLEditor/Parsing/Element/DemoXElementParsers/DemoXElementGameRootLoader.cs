@@ -42,6 +42,9 @@ public class DemoXElementGameRootLoader : IParser<RawGameRootData> {
 					}
 					scenesStructure[key] = containers;
 				}
+			} else {
+				// The real demo files pack the structure into one scalar, as alpha does.
+				scenesStructure = AlphaXElementParsers.AlphaXElementGameRootLoader.ParseScenesStructure(element);
 			}
 
 			var raw = new RawGameRootData {
@@ -57,10 +60,18 @@ public class DemoXElementGameRootLoader : IParser<RawGameRootData> {
 				SampleIds = ParseDemoListAsUlong(element, "Samples").ToArray(),
 				LogicMapIds = ParseDemoListAsUlong(element, "LogicMaps").ToArray(),
 				GameModeIds = ParseDemoListAsUlong(element, "GameModes").ToArray(),
-				BaseToEngineGuidsTable = ParseDemoDict(element, "BaseToEngineGuidsTable"),
+				// The real demo files use alpha's "<baseId>_<guid>" list; the .Dict form is legacy.
+				BaseToEngineGuidsTable = element.Element("BaseToEngineGuidsTable.List") != null ?
+					AlphaXElementParsers.AlphaXElementGameRootLoader.ParseBaseToEngineGuids(element) :
+					ParseDemoDict(element, "BaseToEngineGuidsTable"),
 				HierarchyScenesStructure = scenesStructure,
-				HierarchyEngineGuidsTable = ParseDemoList(element, "HierarchyEngineGuidsTable").ToArray(),
-				WorldObjectSaveOptimizeMode = element.Element("WorldObjectSaveOptimizeMode")?.Let(ParseBool) ?? false
+				HierarchyEngineGuidsTable = element.Element("HierarchyEngineGuidsTable.List") != null
+					? ParseDemoList(element, "HierarchyEngineGuidsTable").ToArray() : null,
+				WorldObjectSaveOptimizeMode = element.Element("WorldObjectSaveOptimizeMode")?.Let(ParseBool) ?? false,
+				CustomTypeIds = element.Element("CustomTypes.List") != null ? ParseDemoList(element, "CustomTypes").ToArray() : null,
+				SaveToXMLTime = element.Element("SaveToXMLTime")?.Value,
+				CacheInfo = element.Element("CacheInfo.List") != null ? ParseDemoList(element, "CacheInfo").ToArray() : null,
+				GameTextObjectIds = element.Element("GameTextObjects.List") != null ? ParseDemoList(element, "GameTextObjects").ToArray() : null
 			};
 
 			raws.Add(raw);

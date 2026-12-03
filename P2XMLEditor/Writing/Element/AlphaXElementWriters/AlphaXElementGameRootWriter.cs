@@ -22,27 +22,29 @@ public class AlphaXElementGameRootWriter : IAlphaXElementWriter<GameRoot> {
 	public XElement ToXml(GameRoot element, WriterSettings settings) {
 		var obj = new XElement("object");
 
+		// Corpus order. The demo shares alpha's packed shapes for BaseToEngineGuidsTable (a list of
+		// "<baseId>_<engineGuid>") and HierarchyScenesStructure (one scalar), so both writers use them.
 		obj.Add(CreateDemoListElementAsLong("Samples", element.Samples?.Select(s => s.Id) ?? []));
+		if (element.CustomTypeIds != null) obj.Add(CreateDemoListElement("CustomTypes", element.CustomTypeIds));
 		obj.Add(CreateDemoListElementAsLong("LogicMaps", element.LogicMaps?.Select(l => l.Id) ?? []));
 		obj.Add(CreateDemoListElementAsLong("GameModes", element.GameModes?.Select(g => g.Id) ?? []));
+		obj.Add(CreateDemoVerbatimElement("SaveToXMLTime", element.SaveToXMLTime));
 
-		// A list of "<baseId>_<engineGuid>" rather than a keyed dictionary.
 		var pairs = element.BaseToEngineGuidsTable?.Select(kvp => $"{kvp.Key}_{kvp.Value}");
 		obj.Add(CreateDemoListElement("BaseToEngineGuidsTable", pairs ?? []));
-
 		obj.Add(WriteScenesStructure(element.HierarchyScenesStructure));
-
-		obj.Add(CreateDemoListElement("HierarchyEngineGuidsTable", element.HierarchyEngineGuidsTable ?? []));
+		if (element.CacheInfo != null) obj.Add(CreateDemoListElement("CacheInfo", element.CacheInfo));
+		if (element.HierarchyEngineGuidsTablePresent || element.HierarchyEngineGuidsTable is { Count: > 0 })
+			obj.Add(CreateDemoListElement("HierarchyEngineGuidsTable", element.HierarchyEngineGuidsTable ?? []));
 
 		obj.Add(CreateDemoListElementAsLong("FunctionalComponents", element.FunctionalComponents.Select(c => c.Id)));
-
 		if (element.EventGraph != null)
 			obj.Add(new XElement("EventGraph", element.EventGraph.Id));
-
 		obj.Add(CreateDemoListElementAsLong("ChildObjects", element.ChildObjects?.Select(c => c.Id) ?? []));
 		obj.Add(CreateDemoListElementAsLong("Events", element.Events?.Select(e => e.Id) ?? []));
 		obj.Add(CreateDemoDictAsLong("CustomParams", element.CustomParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
 		obj.Add(CreateDemoDictAsLong("StandartParams", element.StandartParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
+		if (element.GameTextObjectIds != null) obj.Add(CreateDemoListElement("GameTextObjects", element.GameTextObjectIds));
 		obj.Add(CreateDemoStringElement("Name", element.Name));
 
 		if (!settings.RemoveDefaultValueTypes || element.WorldObjectSaveOptimizeMode)

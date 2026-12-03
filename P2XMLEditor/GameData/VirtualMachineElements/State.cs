@@ -25,7 +25,11 @@ public class State(ulong id) : VmElement(id), IFiller<RawStateData>, IGraphEleme
 	public bool IgnoreBlock { get; set; }
 	public bool Initial { get; set; }
 	
+	// Demo/Alpha-only: Comments.List inner XML, preserved verbatim for roundtrip (null when absent).
+	public string? CommentsList { get; set; }
+
 	public void FillFromRawData(RawStateData data, VirtualMachine vm) {
+		CommentsList = data.CommentsList;
 		EntryPoints = [];
 		foreach (var entrypoint in data.EntryPointIds)
 			EntryPoints.Add(vm.GetElement<EntryPoint>(entrypoint));

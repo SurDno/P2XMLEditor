@@ -15,8 +15,8 @@ public class AlphaXElementActionLineWriter : IAlphaXElementWriter<ActionLine> {
 		// 1. Actions.List goes FIRST
 		obj.Add(CreateDemoListElementAsLong("Actions", element.Actions?.Select(a => a.Id) ?? []));
 
-		// 2. Comments.List is always present (self-closing) between Actions.List and ActionLineType
-		obj.Add(new XElement("Comments.List"));
+		// 2. Comments.List (always present in the corpora, empty) between Actions.List and ActionLineType
+		obj.Add(Helper.InnerXmlHelper.CreateInnerListElement("Comments", element.CommentsList));
 
 		obj.Add(new XElement("ActionLineType", element.ActionLineType.Serialize()));
 
@@ -27,19 +27,14 @@ public class AlphaXElementActionLineWriter : IAlphaXElementWriter<ActionLine> {
 				? new[] { element.LoopInfo.Name.Write(), element.LoopInfo.Start.Write(), element.LoopInfo.End.Write() }
 				: null)));
 
-		if (element.LoopInfo != null) {
-			var loop = new XElement("ActionLoopInfo",
-				settings.StripNames ? null : CreateDemoStringElement("Name", element.LoopInfo.Name.Write()),
-				new XElement("Start", element.LoopInfo.Start.Write()),
-				new XElement("End", element.LoopInfo.End.Write())
-			);
-			if (!settings.RemoveDefaultValueTypes || element.LoopInfo.Random != false)
-				if (!settings.RemoveDefaultValueTypes || element.LoopInfo.Random) loop.Add(CreateDemoBoolElement("Random", element.LoopInfo.Random));
-			obj.Add(loop);
-		}
+		// ActionLoopInfo is present on every line as one text value: the loop sources joined with
+		// "NEXT&LOOP&PARAM" on a loop line, empty otherwise. The format has no Random flag.
+		obj.Add(new XElement("ActionLoopInfo", element.LoopInfo != null
+			? string.Join("NEXT&LOOP&PARAM", element.LoopInfo.Name.Write(), element.LoopInfo.Start.Write(), element.LoopInfo.End.Write())
+			: ""));
 
 		obj.Add(
-			settings.StripNames ? null : new XElement("Name", element.Name ?? ""),
+			settings.StripNames ? null : CreateDemoVerbatimElement("Name", element.Name ?? ""),
 			new XElement("LocalContext", element.LocalContext.Id),
 			new XElement("OrderIndex", element.OrderIndex),
 			// Always present per Demo format

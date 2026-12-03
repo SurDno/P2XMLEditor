@@ -26,7 +26,15 @@ public class GameRoot(ulong id) : ParameterHolder(id), IFiller<RawGameRootData> 
 	public Dictionary<string, string> BaseToEngineGuidsTable { get; set; }
 	public Dictionary<ulong, Dictionary<ChildContainerType, ulong[]>> HierarchyScenesStructure { get; set; }
 	public List<string> HierarchyEngineGuidsTable { get; set; }
+	// False when a Demo/Alpha file had no HierarchyEngineGuidsTable.List, so it is not emitted.
+	public bool HierarchyEngineGuidsTablePresent { get; set; } = true;
 	public bool WorldObjectSaveOptimizeMode { get; set; }
+
+	// Demo/Alpha-only editor fields, preserved verbatim for roundtrip (null when absent).
+	public string[]? CustomTypeIds { get; set; }
+	public string? SaveToXMLTime { get; set; }
+	public string[]? CacheInfo { get; set; }
+	public string[]? GameTextObjectIds { get; set; }
 
 
 	public void FillFromRawData(RawGameRootData data, VirtualMachine vm) {
@@ -43,8 +51,13 @@ public class GameRoot(ulong id) : ParameterHolder(id), IFiller<RawGameRootData> 
 		GameModes = data.GameModeIds.Select(vm.GetElement<GameMode>).ToList();
 		BaseToEngineGuidsTable = data.BaseToEngineGuidsTable;
 		HierarchyScenesStructure = data.HierarchyScenesStructure;
-		HierarchyEngineGuidsTable = data.HierarchyEngineGuidsTable.ToList();
+		HierarchyEngineGuidsTable = data.HierarchyEngineGuidsTable?.ToList() ?? [];
+		HierarchyEngineGuidsTablePresent = data.HierarchyEngineGuidsTable != null;
 		WorldObjectSaveOptimizeMode = data.WorldObjectSaveOptimizeMode;
+		CustomTypeIds = data.CustomTypeIds;
+		SaveToXMLTime = data.SaveToXMLTime;
+		CacheInfo = data.CacheInfo;
+		GameTextObjectIds = data.GameTextObjectIds;
 	}
 	
 }

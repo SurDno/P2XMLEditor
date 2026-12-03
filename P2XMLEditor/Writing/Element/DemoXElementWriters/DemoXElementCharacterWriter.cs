@@ -13,16 +13,20 @@ public class DemoXElementCharacterWriter : IDemoXElementWriter<Character> {
 	public XElement ToXml(Character element, WriterSettings settings) {
 		var obj = CreateDemoBaseElement(element.Id);
 
+		// Every game object in the Demo and Alpha files carries these three, empty when unset.
 		obj.Add(
-			new XElement("WorldPositionGuid", element.WorldPositionGuid ?? ""),
-			new XElement("EngineTemplateID", element.EngineTemplateId ?? ""),
-			new XElement("EngineBaseTemplateID", element.EngineBaseTemplateId ?? "")
+			CreateDemoVerbatimElement("WorldPositionGuid", element.WorldPositionGuid ?? ""),
+			CreateDemoVerbatimElement("EngineTemplateID", element.EngineTemplateId ?? ""),
+			CreateDemoVerbatimElement("EngineBaseTemplateID", element.EngineBaseTemplateId ?? "")
 		);
+		obj.Add(CreateDemoVerbatimElement("EngineBaseTemplatePath", element.EngineBaseTemplatePath));
+		obj.Add(CreateDemoVerbatimElement("EngineChildsData", element.EngineChildsData));
 
 		if (!settings.RemoveDefaultValueTypes || element.Instantiated) obj.Add(CreateDemoBoolElement("Instantiated", element.Instantiated));
 
 		if (element.Static.HasValue && (!settings.RemoveDefaultValueTypes || element.Static.Value)) obj.Add(CreateDemoBoolElement("Static", element.Static.Value));
 		obj.Add(CreateDemoScalarList("InheritanceInfo", element.InheritanceInfo));
+		obj.Add(CreateDemoVerbatimElement("BlueprintCategory", element.BlueprintCategory));
 
 		obj.Add(CreateDemoListElementAsLong("FunctionalComponents", element.FunctionalComponents?.Select(c => c.Id) ?? []));
 
@@ -33,12 +37,16 @@ public class DemoXElementCharacterWriter : IDemoXElementWriter<Character> {
 		obj.Add(CreateDemoListElementAsLong("Events", element.Events?.Select(e => e.Id) ?? []));
 		obj.Add(CreateDemoDictAsLong("CustomParams", element.CustomParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
 		obj.Add(CreateDemoDictAsLong("StandartParams", element.StandartParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
+		if (element.GameTextObjects != null)
+			obj.Add(new XElement("GameTextObjects.List",
+				XElement.Parse("<r>" + element.GameTextObjects + "</r>").Nodes()));
 
-		obj.Add(CreateDemoStringElement("GameTimeContext", element.GameTimeContext));
+		obj.Add(CreateDemoVerbatimElement("GameTimeContext", element.GameTimeContext));
 		obj.Add(CreateDemoStringElement("Name", element.Name));
 
 		if (element.Parent != null)
 			obj.Add(new XElement("Parent", element.Parent.Id));
+		obj.Add(CreateDemoVerbatimElement("ParentFolder", element.ParentFolder));
 
 		obj.Add(CreateGuidElement(element.Id));
 		return obj;

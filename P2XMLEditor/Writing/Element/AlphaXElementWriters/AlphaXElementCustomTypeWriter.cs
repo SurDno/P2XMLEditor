@@ -12,8 +12,12 @@ public class AlphaXElementCustomTypeWriter : IAlphaXElementWriter<CustomType> {
 		var obj = new XElement("object");
 
 		obj.Add(
+			CreateDemoVerbatimElement("ParentType", element.ParentType),
+			CreateDemoVerbatimElement("DefinitionType", element.DefinitionType),
+			element.DefinitionData != null ? CreateDemoListElement("DefinitionData", element.DefinitionData) : null,
 			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
 			new XElement("Parent", element.Parent.Id),
+			CreateDemoVerbatimElement("ParentFolder", element.ParentFolder),
 			CreateGuidElement(element.Id)
 		);
 

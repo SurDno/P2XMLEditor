@@ -47,8 +47,18 @@ public class MenuStripManager {
 	   saveMod.Click += SaveAsMod_Click;
 	   
 	   saveMenu.DropDownItems.AddRange(new ToolStripItem[] { saveSameFolder, saveNewVm, saveMod });
-	   
-	   fileMenu.DropDownItems.AddRange(new ToolStripItem[] { loadVmMenuItem, saveMenu });
+
+	   var validateBeforeSave = new ToolStripMenuItem("Validate before saving") {
+		   CheckOnClick = true,
+		   Checked = SettingsManager.Settings.ValidateBeforeSave,
+		   ToolTipText = "Run the VM validator before saving and warn if it reports errors"
+	   };
+	   validateBeforeSave.CheckedChanged += (_, _) => {
+		   SettingsManager.Settings.ValidateBeforeSave = validateBeforeSave.Checked;
+		   SettingsManager.Save();
+	   };
+
+	   fileMenu.DropDownItems.AddRange(new ToolStripItem[] { loadVmMenuItem, saveMenu, validateBeforeSave });
 	   _menuStrip.Items.Add(fileMenu);
 
 	   var displayMenu = new ToolStripMenuItem("Display");
@@ -292,8 +302,49 @@ public class MenuStripManager {
 		   MessageBox.Show("No virtual machine loaded.", "Validate VM", MessageBoxButtons.OK, MessageBoxIcon.Information);
 		   return;
 	   }
-	   var issues = VmValidator.RunAll(vm);
+	   // Runs off the UI thread behind a modal progress dialog (cancellable, per-check timing logged).
+	   List<ValidationIssue>? issues;
+	   using (var progress = new ValidationProgressForm(vm)) {
+		   if (progress.ShowDialog(_mainForm) != DialogResult.OK) return;
+		   issues = progress.Issues;
+	   }
+	   if (issues == null) return;
 	   new ValidationResultsForm(_mainForm, vm, issues).Show(_mainForm);
+   }
+
+   /// <summary>
+   /// When "Validate before saving" is on, runs the validator and, if it reports any Error-severity
+   /// issues, asks whether to save anyway, show the errors, or cancel. Returns true if the save should proceed.
+   /// </summary>
+   private bool ConfirmSaveAfterValidation() {
+	   var vm = _mainForm.VirtualMachine;
+	   if (!SettingsManager.Settings.ValidateBeforeSave || vm == null) return true;
+
+	   List<ValidationIssue> errors;
+	   try {
+		   errors = VmValidator.RunAll(vm).Where(i => i.Severity == IssueSeverity.Error).ToList();
+	   } catch (Exception ex) {
+		   Logger.Log(LogLevel.Error, $"Validation before save failed: {ex}");
+		   return true;
+	   }
+	   if (errors.Count == 0) return true;
+
+	   var saveAnyway = new TaskDialogButton("Save anyway");
+	   var showErrors = new TaskDialogButton("Show errors");
+	   var page = new TaskDialogPage {
+		   Caption = "Validate before saving",
+		   Heading = $"{errors.Count} error{(errors.Count == 1 ? "" : "s")} found",
+		   Text = "The validator reported errors in this virtual machine.",
+		   Icon = TaskDialogIcon.Warning,
+		   Buttons = { saveAnyway, showErrors, TaskDialogButton.Cancel },
+		   DefaultButton = showErrors
+	   };
+
+	   var result = TaskDialog.ShowDialog(_mainForm, page);
+	   if (result == saveAnyway) return true;
+	   if (result == showErrors)
+		   new ValidationResultsForm(_mainForm, vm, errors).Show(_mainForm);
+	   return false;
    }
 
    private void LoadVmMenuItem_Click(object? sender, EventArgs e) {
@@ -307,6 +358,8 @@ public class MenuStripManager {
 		   ErrorHandler.Handle("No virtual machine is currently loaded.", null);
 		   return;
 	   }
+
+	   if (!ConfirmSaveAfterValidation()) return;
 
 	   if (MessageBox.Show("Are you sure you want to overwrite the existing virtual machine files?", "Confirm Save", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
 
@@ -336,6 +389,8 @@ public class MenuStripManager {
 		   ErrorHandler.Handle("No virtual machine is currently loaded.", null);
 		   return;
 	   }
+
+	   if (!ConfirmSaveAfterValidation()) return;
 
 	   var detectedType = _mainForm.VirtualMachine.Type;
 	   var defaultPath = _mainForm.Paths.VmPath + "Recreation";

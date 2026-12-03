@@ -20,6 +20,7 @@ public struct RawGraphData {
 	public string? InputParamsInfoText;
 	public string[]? NotifyUsersInfo;
 	public string? ParentFolder;
+	public string? CommentsList; // Demo/Alpha: inner XML of Comments.List; "" when present but empty
 
 	public override int GetHashCode() => Id.GetHashCode();
 }

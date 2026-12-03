@@ -11,30 +11,32 @@ public class AlphaXElementParameterWriter : IAlphaXElementWriter<Parameter> {
 	public XElement ToXml(Parameter element, WriterSettings settings) {
 		var obj = new XElement("object");
 
-		obj.Add(new XElement("Name", element.Name ?? "")); // Alpha writes Name, ComponentName, DisplayName and Value even when empty
+		// Alpha writes Name, ComponentName, DisplayName and Value on every parameter, empty when unset.
+		obj.Add(CreateDemoVerbatimElement("Name", element.Name ?? ""));
 		// The owner component by name, which is how the demo records it — the id form the release
 		// uses has no place here. Absent for a custom parameter, exactly as FindOwnerComponent
 		// answers null for one, matching the real files.
 		if (!settings.StripNames)
-			obj.Add(new XElement("ComponentName", element.FindOwnerComponent()?.Name ?? ""));
-		obj.Add(new XElement("DisplayName", element.DisplayName ?? ""));
+			obj.Add(CreateDemoVerbatimElement("ComponentName", element.FindOwnerComponent()?.Name ?? ""));
+		obj.Add(CreateDemoVerbatimElement("DisplayName", element.DisplayName ?? ""));
 
 		var styledType = element.Type;
 		if (element.Type.StartsWith("System"))
 			styledType += "%";
 		obj.Add(CreateDemoStringElement("Type", styledType));
-		obj.Add(new XElement("Value", element.SerializedValue ?? ""));
-		if (element.ConstantFlag != null) obj.Add(new XElement("Constant", element.ConstantFlag));
+		obj.Add(CreateDemoVerbatimElement("Value", element.SerializedValue ?? ""));
+		// Always present in the corpora; every Implicit parameter is Constant.
+		obj.Add(CreateDemoVerbatimElement("Constant", element.ConstantFlag ?? (element.Implicit ? "True" : "False")));
 
 		if (!settings.RemoveDefaultValueTypes || element.Implicit) obj.Add(CreateDemoBoolElement("Implicit", element.Implicit));
-		if (element.MinValue != null) obj.Add(new XElement("MinValue", element.MinValue));
-		if (element.MaxValue != null) obj.Add(new XElement("MaxValue", element.MaxValue));
+		obj.Add(CreateDemoVerbatimElement("MinValue", element.MinValue));
+		obj.Add(CreateDemoVerbatimElement("MaxValue", element.MaxValue));
 
 		if (element.Parent != null) obj.Add(new XElement("Parent", element.Parent.Value.Id));
 		// ParamType is the demo's Custom flag. It has to be written for the value to survive a
 		// reload — the loader reads custom-ness back from here — so it is not gated on StripNames.
 		obj.Add(new XElement("ParamType", element.IsCustom() ? "PARAM_TYPE_CUSTOM" : "PARAM_TYPE_STANDART"));
-		if (element.ParentFolder != null) obj.Add(new XElement("ParentFolder", element.ParentFolder));
+		obj.Add(CreateDemoVerbatimElement("ParentFolder", element.ParentFolder));
 		obj.Add(CreateGuidElement(element.Id));
 
 		return obj;

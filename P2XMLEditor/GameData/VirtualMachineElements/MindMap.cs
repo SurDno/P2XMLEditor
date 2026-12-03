@@ -26,7 +26,11 @@ public class MindMap(ulong id) : VmElement(id), IFiller<RawMindMapData>, IVmCrea
 	public List<GameString>? TextObjects { get; set; } // Demo-only
 	public ulong? ParentFolder { get; set; } // Demo-only
 	
+	// Demo/Alpha-only: Comments.List inner XML, preserved verbatim for roundtrip (null when absent).
+	public string? CommentsList { get; set; }
+
 	public void FillFromRawData(RawMindMapData data, VirtualMachine vm) {
+		CommentsList = data.CommentsList;
 		Name = data.Name;
 		LogicMapType = data.LogicMapType;
 		Title = vm.GetElement<GameString>(data.TitleId);

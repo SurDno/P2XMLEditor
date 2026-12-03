@@ -35,6 +35,7 @@ public class AlphaXElementMindMapLoader : IParser<RawMindMapData> {
 				TextObjectIds = ParseDemoListAsUlong(element, "TextObjects").ToArray(),
 				ParentFolder = element.Element("ParentFolder") != null ? ulong.Parse(element.Element("ParentFolder")!.Value) : null
 			};
+			raw.CommentsList = Helper.InnerXmlHelper.ReadInnerList(element, "Comments");
 
 			raws.Add(raw);
 		}

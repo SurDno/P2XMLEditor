@@ -17,6 +17,8 @@ public class DemoXElementMindMapWriter : IDemoXElementWriter<MindMap> {
 			CreateDemoListElementAsLong("Links", element.Links.Select(l => l.Id))
 		);
 
+		obj.Add(Helper.InnerXmlHelper.CreateInnerListElement("Comments", element.CommentsList ?? ""));
+
 		// DEMO-ONLY
 		if (element.TextObjects?.Any() == true) {
 			obj.Add(CreateDemoListElementAsLong("TextObjects", element.TextObjects.Select(t => t.Id)));

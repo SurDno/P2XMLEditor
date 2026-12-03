@@ -18,7 +18,7 @@ public class DemoXElementConditionWriter : IDemoXElementWriter<Condition> {
 		obj.Add(
 			new XElement("Operation", element.Operation.Serialize()),
 			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
-			element.RawConditionType != null ? new XElement("ConditionType", element.RawConditionType) : null,
+			CreateDemoVerbatimElement("ConditionType", element.RawConditionType),
 			new XElement("OrderIndex", element.OrderIndex),
 			CreateGuidElement(element.Id)
 		);

@@ -4,60 +4,65 @@ using System.Xml.Linq;
 using P2XMLEditor.Data;
 using P2XMLEditor.GameData.VirtualMachineElements;
 using P2XMLEditor.GameData.VirtualMachineElements.Abstract;
+using P2XMLEditor.GameData.VirtualMachineElements.Enums;
 using P2XMLEditor.Helper;
 using static P2XMLEditor.Helper.DemoXmlParsingHelper;
 
 namespace P2XMLEditor.Writing.Element.DemoXElementWriters;
 
 public class DemoXElementGameRootWriter : IDemoXElementWriter<GameRoot> {
+	private const string SceneSeparator = "&SCENE&INFO&";
+	private const string MountPrefix = "Mounting_";
+
 	public XElement ToXml(GameRoot element, WriterSettings settings) {
 		var obj = CreateDemoBaseElement(element.Id);
 
+		// Corpus order. The demo shares alpha's packed shapes for BaseToEngineGuidsTable (a list of
+		// "<baseId>_<engineGuid>") and HierarchyScenesStructure (one scalar), so both writers use them.
 		obj.Add(CreateDemoListElementAsLong("Samples", element.Samples?.Select(s => s.Id) ?? []));
+		if (element.CustomTypeIds != null) obj.Add(CreateDemoListElement("CustomTypes", element.CustomTypeIds));
 		obj.Add(CreateDemoListElementAsLong("LogicMaps", element.LogicMaps?.Select(l => l.Id) ?? []));
 		obj.Add(CreateDemoListElementAsLong("GameModes", element.GameModes?.Select(g => g.Id) ?? []));
+		obj.Add(CreateDemoVerbatimElement("SaveToXMLTime", element.SaveToXMLTime));
 
-		if (element.BaseToEngineGuidsTable != null) {
-			var dict = new XElement("BaseToEngineGuidsTable.Dict");
-			foreach (var kvp in element.BaseToEngineGuidsTable) {
-				dict.Add(new XElement(kvp.Key, kvp.Value));
-			}
-			obj.Add(dict);
-		}
-
-		if (element.HierarchyScenesStructure != null) {
-			var structure = new XElement("HierarchyScenesStructure.Dict");
-			foreach (var kvp in element.HierarchyScenesStructure) {
-				var item = new XElement(kvp.Key.ToString());
-				foreach (var container in kvp.Value) {
-					var list = new XElement(container.Key + ".List");
-					foreach (var childId in container.Value) {
-						list.Add(new XElement("object", new XAttribute("id", childId)));
-					}
-					item.Add(list);
-				}
-				structure.Add(item);
-			}
-			obj.Add(structure);
-		}
-
-		obj.Add(CreateDemoListElement("HierarchyEngineGuidsTable", element.HierarchyEngineGuidsTable ?? []));
+		var pairs = element.BaseToEngineGuidsTable?.Select(kvp => $"{kvp.Key}_{kvp.Value}");
+		obj.Add(CreateDemoListElement("BaseToEngineGuidsTable", pairs ?? []));
+		obj.Add(WriteScenesStructure(element.HierarchyScenesStructure));
+		if (element.CacheInfo != null) obj.Add(CreateDemoListElement("CacheInfo", element.CacheInfo));
+		if (element.HierarchyEngineGuidsTablePresent || element.HierarchyEngineGuidsTable is { Count: > 0 })
+			obj.Add(CreateDemoListElement("HierarchyEngineGuidsTable", element.HierarchyEngineGuidsTable ?? []));
 
 		obj.Add(CreateDemoListElementAsLong("FunctionalComponents", element.FunctionalComponents.Select(c => c.Id)));
-
 		if (element.EventGraph != null)
 			obj.Add(new XElement("EventGraph", element.EventGraph.Id));
-
 		obj.Add(CreateDemoListElementAsLong("ChildObjects", element.ChildObjects?.Select(c => c.Id) ?? []));
 		obj.Add(CreateDemoListElementAsLong("Events", element.Events?.Select(e => e.Id) ?? []));
 		obj.Add(CreateDemoDictAsLong("CustomParams", element.CustomParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
 		obj.Add(CreateDemoDictAsLong("StandartParams", element.StandartParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
+		if (element.GameTextObjectIds != null) obj.Add(CreateDemoListElement("GameTextObjects", element.GameTextObjectIds));
 		obj.Add(CreateDemoStringElement("Name", element.Name));
 
-		if (!settings.RemoveDefaultValueTypes || element.WorldObjectSaveOptimizeMode) obj.Add(CreateDemoBoolElement("WorldObjectSaveOptimizeMode", element.WorldObjectSaveOptimizeMode));
+		if (!settings.RemoveDefaultValueTypes || element.WorldObjectSaveOptimizeMode)
+			obj.Add(CreateDemoBoolElement("WorldObjectSaveOptimizeMode", element.WorldObjectSaveOptimizeMode));
 
 		obj.Add(CreateGuidElement(element.Id));
 		return obj;
+	}
+
+	private static XElement WriteScenesStructure(Dictionary<ulong, Dictionary<ChildContainerType, ulong[]>>? structure) {
+		if (structure == null || structure.Count == 0)
+			return new XElement("HierarchyScenesStructure");
+
+		var entries = structure.Select(scene => {
+			var tokens = new List<string>();
+			foreach (var (kind, ids) in scene.Value)
+				foreach (var id in ids)
+					// Only a mounted sub-scene carries the prefix; a direct child is written bare.
+					tokens.Add(kind == ChildContainerType.Scenes ? MountPrefix + id : id.ToString());
+			return $"{scene.Key}:{string.Join(",", tokens)}";
+		});
+
+		return new XElement("HierarchyScenesStructure", string.Join(SceneSeparator, entries));
 	}
 
 	private XElement CreateDemoDictAsLong(string name, Dictionary<string, ulong>? items) {

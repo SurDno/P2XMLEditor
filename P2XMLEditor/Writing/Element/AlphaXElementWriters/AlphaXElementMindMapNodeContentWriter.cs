@@ -22,7 +22,7 @@ public class AlphaXElementMindMapNodeContentWriter : IAlphaXElementWriter<MindMa
 
 		obj.Add(
 			new XElement("ContentCondition", element.ContentCondition.Id),
-			settings.StripNames ? null : new XElement("Name", element.Name ?? ""),
+			settings.StripNames ? null : CreateDemoVerbatimElement("Name", element.Name ?? ""),
 			new XElement("Parent", element.Parent.Id),
 			CreateGuidElement(element.Id)
 		);

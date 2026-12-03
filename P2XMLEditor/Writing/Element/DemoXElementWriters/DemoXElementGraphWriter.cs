@@ -19,7 +19,7 @@ public class DemoXElementGraphWriter : IDemoXElementWriter<Graph> {
 			obj.Add(new XElement("SubstituteGraph", element.SubstituteGraph.Value.Id));
 		
 		obj.Add(new XElement("GraphType", element.GraphType));
-		if (element.InputParamsInfoText != null) obj.Add(new XElement("InputParamsInfo", element.InputParamsInfoText));
+		obj.Add(CreateDemoVerbatimElement("InputParamsInfo", element.InputParamsInfoText));
 		if (element.NotifyUsersInfo != null) obj.Add(CreateDemoListElement("NotifyUsersInfo", element.NotifyUsersInfo));
 		obj.Add(CreateDemoListElementAsLong("EntryPoints", element.EntryPoints.Select(e => e.Id)));
 
@@ -49,13 +49,14 @@ public class DemoXElementGraphWriter : IDemoXElementWriter<Graph> {
 		);
 
 		if (!settings.RemoveDefaultValueTypes || element.Initial) obj.Add(CreateDemoBoolElement("Initial", element.Initial));
+		obj.Add(Helper.InnerXmlHelper.CreateInnerListElement("Comments", element.CommentsList ?? ""));
 
 		obj.Add(
 			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
 			new XElement("Parent", element.Parent.Id)
 		);
 
-		if (element.ParentFolder != null) obj.Add(new XElement("ParentFolder", element.ParentFolder));
+		obj.Add(CreateDemoVerbatimElement("ParentFolder", element.ParentFolder));
 		obj.Add(CreateGuidElement(element.Id));
 		return obj;
 	}

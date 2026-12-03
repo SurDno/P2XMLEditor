@@ -19,7 +19,7 @@ public static class XElementExtensions {
 	public static float ParseFloat(this XElement element) => float.Parse(element.Value);
 	public static ulong ParseULong(this XElement element) => ulong.Parse(element.Value);
 
-	public static float ParseDemoFloat(this XElement element) => float.Parse(element.Value.Replace(',', '.'));
+	public static float ParseDemoFloat(this XElement element) => float.Parse(element.Value.Replace(',', '.'), CultureInfo.InvariantCulture);
 
 	public static Vector3 ParseVector3(this XElement element) {
 		var parts = element.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);

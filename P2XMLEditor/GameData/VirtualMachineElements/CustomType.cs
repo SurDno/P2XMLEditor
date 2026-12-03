@@ -17,10 +17,20 @@ public class CustomType(ulong id) : VmElement(id), IFiller<RawCustomTypeData> {
 	public string Name { get; set; }
 	public GameRoot Parent { get; set; }
 
+	// Demo/Alpha-only editor fields, preserved verbatim for roundtrip (null when absent).
+	public string? ParentType { get; set; }
+	public string? DefinitionType { get; set; }
+	public string[]? DefinitionData { get; set; }
+	public string? ParentFolder { get; set; }
+
 
 	public void FillFromRawData(RawCustomTypeData data, VirtualMachine vm) {
 		Name = data.Name;
 		Parent = vm.GetElement<GameRoot>(data.ParentId);
+		ParentType = data.ParentType;
+		DefinitionType = data.DefinitionType;
+		DefinitionData = data.DefinitionData;
+		ParentFolder = data.ParentFolder;
 	}
 	
 	public static VmElement New(VirtualMachine vm, ulong id, VmElement parent) => 

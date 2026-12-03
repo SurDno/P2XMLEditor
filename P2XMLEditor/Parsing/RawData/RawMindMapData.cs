@@ -12,6 +12,7 @@ public struct RawMindMapData {
 	public ulong ParentId;
 	public ulong[]? TextObjectIds; // Demo-only
 	public ulong? ParentFolder; // Demo-only
+	public string? CommentsList; // Demo/Alpha: inner XML of Comments.List; "" when present but empty
 
 	public override int GetHashCode() => Id.GetHashCode();
 }

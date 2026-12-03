@@ -16,7 +16,7 @@ public class AlphaXElementActionWriter : IAlphaXElementWriter<Action> {
 			new XElement("MathOperationType", element.MathOperationType.Serialize()),
 			// Alpha writes TargetFuncName, TargetParamName and Name on every action, empty when unset.
 			new XElement("TargetObjUniName", element.TargetObject),
-			new XElement("TargetFuncName", element.TargetFuncName ?? ""),
+			CreateDemoVerbatimElement("TargetFuncName", element.TargetFuncName ?? ""),
 			new XElement("TargetParamName", element.TargetParam)
 		);
 
@@ -29,13 +29,13 @@ public class AlphaXElementActionWriter : IAlphaXElementWriter<Action> {
 			obj.Add(new XElement("SourceConst", element.SourceConst));
 
 		obj.Add(
-			settings.StripNames ? null : new XElement("Name", element.Name ?? ""),
+			settings.StripNames ? null : CreateDemoVerbatimElement("Name", element.Name ?? ""),
 			new XElement("LocalContext", element.LocalContext.Id),
 			new XElement("OrderIndex", element.OrderIndex)
 		);
 
 		// TODO: figure out what the default is (likely true) and strip that check to just output "true" when null
-		if (element.Enabled.HasValue) obj.Add(CreateDemoBoolElement("Enabled", element.Enabled.Value));
+		obj.Add(CreateDemoBoolElement("Enabled", element.Enabled ?? true));
 
 		obj.Add(CreateGuidElement(element.Id));
 		return obj;

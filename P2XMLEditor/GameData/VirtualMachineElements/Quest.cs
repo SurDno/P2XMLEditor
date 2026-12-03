@@ -13,6 +13,7 @@ namespace P2XMLEditor.GameData.VirtualMachineElements;
 public class Quest(ulong id) : ParameterHolder(id), IFiller<RawQuestData> {
 	private static readonly HashSet<string> BaseQuestElements = ["StartEvent"];
 	public Event? StartEvent { get; set; }
+	public string? TimeLinePosition { get; set; } // Demo/Alpha editor field, verbatim
 	
 	public void FillFromRawData(RawQuestData data, VirtualMachine vm) {
 		Static = data.Static;
@@ -22,6 +23,10 @@ public class Quest(ulong id) : ParameterHolder(id), IFiller<RawQuestData> {
 		CustomParams = data.CustomParamIds.ToDictionary(kvp => kvp.Item1, kvp => vm.GetElement<Parameter>(kvp.Item2));
 		GameTimeContext = data.GameTimeContext;
 		Name = data.Name;
+		BlueprintCategory = data.BlueprintCategory;
+		GameTextObjects = data.GameTextObjects;
+		ParentFolder = data.ParentFolder;
+		TimeLinePosition = data.TimeLinePosition;
 		Parent = vm.GetElement<ParameterHolder>(data.ParentId);
 		InheritanceInfo = data.InheritanceInfo?.ToList() ?? [];
 		Events = data.EventIds != null ? data.EventIds.Select(vm.GetElement<Event>).ToList() : [];

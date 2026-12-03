@@ -25,6 +25,7 @@ public class AlphaXElementStateWriter : IAlphaXElementWriter<State> {
 		);
 
 		if (!settings.RemoveDefaultValueTypes || element.Initial) obj.Add(CreateDemoBoolElement("Initial", element.Initial));
+		obj.Add(Helper.InnerXmlHelper.CreateInnerListElement("Comments", element.CommentsList ?? ""));
 
 		obj.Add(
 			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),

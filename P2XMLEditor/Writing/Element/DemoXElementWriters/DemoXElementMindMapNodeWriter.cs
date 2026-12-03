@@ -39,6 +39,7 @@ public class DemoXElementMindMapNodeWriter : IDemoXElementWriter<MindMapNode> {
 			CreateDemoListElementAsLong("OutputLinks", element.OutputLinks.Select(l => l.Id))
 		);
 		if (element.Initial.HasValue) obj.Add(CreateDemoBoolElement("Initial", element.Initial.Value));
+		obj.Add(Helper.InnerXmlHelper.CreateInnerListElement("Comments", element.CommentsList ?? ""));
 
 		obj.Add(
 			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),

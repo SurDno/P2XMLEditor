@@ -17,8 +17,8 @@ public class AlphaXElementExpressionWriter : IAlphaXElementWriter<Expression> {
 			new XElement("ExpressionType", element.ExpressionType.Serialize()),
 			CreateDemoStringElement("TargetObjUniName", element.TargetObject.Write()),
 			// Alpha writes both on every expression, empty when unset.
-			new XElement("TargetFunctionName", element.Function?.Name ?? ""),
-			new XElement("TargetParamName", element.TargetParam?.Write() ?? "")
+			CreateDemoVerbatimElement("TargetFunctionName", element.Function?.Name ?? ""),
+			CreateDemoVerbatimElement("TargetParamName", element.TargetParam?.Write() ?? "")
 		);
 
 		obj.Add(CreateDemoListElement("SourceParamNames", element.Function?.GetParamStrings() ?? []));

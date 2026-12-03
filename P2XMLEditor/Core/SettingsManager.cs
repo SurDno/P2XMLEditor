@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using P2XMLEditor.Forms.PathSelection;
@@ -6,6 +7,9 @@ namespace P2XMLEditor.Core;
 
 public class AppSettings {
     public PathSelectionForm.Paths? LastPaths { get; set; }
+    public bool ValidateBeforeSave { get; set; }
+    /// <summary>Names of validation checks whose results are hidden in the validation results window.</summary>
+    public List<string>? DisabledValidationChecks { get; set; } = new();
 }
 
 public static class SettingsManager {

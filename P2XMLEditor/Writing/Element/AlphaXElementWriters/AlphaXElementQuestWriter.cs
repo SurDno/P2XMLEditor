@@ -15,9 +15,12 @@ public class AlphaXElementQuestWriter : IAlphaXElementWriter<Quest> {
 
 		if (element.StartEvent != null)
 			obj.Add(new XElement("StartEvent", element.StartEvent.Id));
+		obj.Add(CreateDemoVerbatimElement("TimeLinePosition", element.TimeLinePosition));
 
 		if (element.Static.HasValue && (!settings.RemoveDefaultValueTypes || element.Static.Value)) obj.Add(CreateDemoBoolElement("Static", element.Static.Value));
-		obj.Add(new XElement("InheritanceInfo", string.Join("%", element.InheritanceInfo ?? [])));
+		// Alpha writes InheritanceInfo on every object, empty when there is none.
+		obj.Add(CreateDemoVerbatimElement("InheritanceInfo", string.Join("%", element.InheritanceInfo ?? [])));
+		obj.Add(CreateDemoVerbatimElement("BlueprintCategory", element.BlueprintCategory));
 
 		obj.Add(CreateDemoListElementAsLong("FunctionalComponents", element.FunctionalComponents?.Select(c => c.Id) ?? []));
 
@@ -28,12 +31,16 @@ public class AlphaXElementQuestWriter : IAlphaXElementWriter<Quest> {
 		obj.Add(CreateDemoListElementAsLong("Events", element.Events?.Select(e => e.Id) ?? []));
 		obj.Add(CreateDemoDictAsLong("CustomParams", element.CustomParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
 		obj.Add(CreateDemoDictAsLong("StandartParams", element.StandartParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
+		if (element.GameTextObjects != null)
+			obj.Add(new XElement("GameTextObjects.List",
+				XElement.Parse("<r>" + element.GameTextObjects + "</r>").Nodes()));
 
-		obj.Add(CreateDemoStringElement("GameTimeContext", element.GameTimeContext));
+		obj.Add(CreateDemoVerbatimElement("GameTimeContext", element.GameTimeContext));
 		obj.Add(CreateDemoStringElement("Name", element.Name));
 
 		if (element.Parent != null)
 			obj.Add(new XElement("Parent", element.Parent.Id));
+		obj.Add(CreateDemoVerbatimElement("ParentFolder", element.ParentFolder));
 
 		obj.Add(CreateGuidElement(element.Id));
 		return obj;

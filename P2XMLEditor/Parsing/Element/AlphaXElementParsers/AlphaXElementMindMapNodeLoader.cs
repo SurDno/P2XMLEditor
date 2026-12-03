@@ -38,8 +38,10 @@ public class AlphaXElementMindMapNodeLoader : IParser<RawMindMapNodeData> {
 				NodeNameTextId = element.Element("NodeNameText") != null ? ulong.Parse(element.Element("NodeNameText")!.Value) : null,
 				NodeDescriptionTextId = element.Element("NodeDescriptionText") != null ? ulong.Parse(element.Element("NodeDescriptionText")!.Value) : null,
 				GraphPosition = ParseGraphPosition(element.Element("GraphPosition")?.Value),
-				Initial = element.Element("Initial")?.Let(ParseBool) ?? false
+				Initial = element.Element("Initial")?.Let(ParseBool) ?? false,
+				Owner = element.Element("Owner")?.Value
 			};
+			raw.CommentsList = Helper.InnerXmlHelper.ReadInnerList(element, "Comments");
 
 			raws.Add(raw);
 		}
