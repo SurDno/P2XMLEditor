@@ -142,7 +142,7 @@ public class SampleKindCheck : VmCheck {
 	}
 
 	// The element a value points at. Kinded sample refs ("ISampleRef%IModel") and talking-graph refs
-	// have no dedicated value type and load as UnknownValue holding the raw id.
+	// load as RefValues now; the UnknownValue arm covers any type still without a value class.
 	private static VmElement? Referenced(VirtualMachine vm, ParameterValue? value) => value switch {
 		IElementValue e => e.Element,
 		UnknownValue u when ulong.TryParse(u.TypedValue, out var id) => vm.ElementsById.GetValueOrDefault(id),
