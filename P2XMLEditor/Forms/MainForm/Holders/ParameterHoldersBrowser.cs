@@ -428,9 +428,22 @@ public class ParameterHoldersBrowser : SplitContainer {
 
 		if (dialog.Value != null) parameter.Value = dialog.Value;
 		if (parameter.Custom && dialog.ParameterName != parameter.Name && SelectedHolder() is { } holder) {
+			// "<paramId>%<name>" strings name this parameter as text; the rename does not reach them.
+			var byName = _vm.GetReferrers(parameter.Id)
+				.Where(r => DomainReferenceFinder.DynamicParamTargets(r, _vm).Contains(parameter))
+				.ToList();
+			if (byName.Count > 0 && MessageBox.Show(this,
+					$"{byName.Count} element(s) name '{parameter.Name}' as text (\"<param>%{parameter.Name}\"), "
+					+ $"e.g. {string.Join(", ", byName.Take(5).Select(r => r.Id))}.\n\nThey are not updated by the "
+					+ "rename and will stop resolving. Rename anyway?", "Rename parameter",
+					MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) {
+				ReloadParameters();
+				return;
+			}
 			holder.CustomParams?.Remove(parameter.Name);
 			parameter.Name = dialog.ParameterName;
 			(holder.CustomParams ??= new Dictionary<string, Parameter>())[parameter.Name] = parameter;
+			_vm.InvalidateReferrers(); // by-name edges were resolved against the old name
 		}
 
 		ReloadParameters();

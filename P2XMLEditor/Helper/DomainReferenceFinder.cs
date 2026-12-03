@@ -4,10 +4,57 @@ using System.Linq;
 using P2XMLEditor.Core;
 using P2XMLEditor.GameData.VirtualMachineElements;
 using P2XMLEditor.GameData.VirtualMachineElements.Abstract;
+using P2XMLEditor.GameData.VirtualMachineElements.Helper;
 using P2XMLEditor.GameData.VirtualMachineElements.InternalTypes;
 using P2XMLEditor.GameData.VirtualMachineElements.InternalTypes.Abstract;
+using Action = P2XMLEditor.GameData.VirtualMachineElements.Action;
 
 namespace P2XMLEditor.Helper;
+
+/// <summary>What a by-name reference names.</summary>
+public enum NameRefKind {
+	/// <summary>An engine event, through "&lt;EventName&gt;_message_&lt;param&gt;".</summary>
+	EventName,
+	/// <summary>A game object (storable template) by its Name, in a market name slot.</summary>
+	ObjectName
+}
+
+public readonly record struct NameKey(NameRefKind Kind, string Name);
+
+/// <summary>
+/// The reverse map in two parts: id references (target id -> referrers) and by-name references
+/// (name -> referrers). A by-name reference cannot be pinned to one element — an engine event's
+/// messages are keyed by the event's name, shared by every event of that name (Sandbox: 1164
+/// (source, name) pairs would fan out to ~225k (source, event) edges) — so it is stored once per
+/// name and merged into <see cref="For"/> for every element carrying that name.
+/// </summary>
+public sealed class ReferenceIndex {
+	public Dictionary<ulong, List<VmElement>> ById { get; } = new();
+	public Dictionary<NameKey, List<VmElement>> ByName { get; } = new();
+
+	public static NameKey? NameKeyOf(VmElement? e) => e switch {
+		Event ev when !string.IsNullOrEmpty(ev.Name) => new NameKey(NameRefKind.EventName, ev.Name),
+		GameObject go when !string.IsNullOrEmpty(go.Name) => new NameKey(NameRefKind.ObjectName, go.Name),
+		_ => null
+	};
+
+	/// <summary>Referrers of <paramref name="id"/>: id references, then by-name ones (deduplicated).</summary>
+	public IReadOnlyList<VmElement> For(ulong id, VmElement? target) {
+		var byId = ById.GetValueOrDefault(id);
+		var byName = NameKeyOf(target) is { } key ? ByName.GetValueOrDefault(key) : null;
+		if (byName == null || byName.Count == 0)
+			return byId ?? (IReadOnlyList<VmElement>)Array.Empty<VmElement>();
+		var result = new List<VmElement>(byId ?? []);
+		var seen = new HashSet<ulong>(result.Select(r => r.Id));
+		foreach (var r in byName)
+			if (r.Id != id && seen.Add(r.Id)) result.Add(r);
+		return result;
+	}
+
+	/// <summary>By-name referrers only (for a rename warning).</summary>
+	public IReadOnlyList<VmElement> ByNameOf(NameKey key) =>
+		ByName.GetValueOrDefault(key) ?? (IReadOnlyList<VmElement>)Array.Empty<VmElement>();
+}
 
 /// <summary>
 /// "Where is this used?" — the elements that point at a given one.
@@ -40,8 +87,9 @@ public static class DomainReferenceFinder {
     /// target id → the elements that reference it. One forward pass over every element; a source
     /// that names a target through several surfaces is listed once.
     /// </summary>
-    public static Dictionary<ulong, List<VmElement>> BuildReferenceIndex(VirtualMachine vm) {
-        var index = new Dictionary<ulong, List<VmElement>>();
+    public static ReferenceIndex BuildReferenceIndex(VirtualMachine vm) {
+        var result = new ReferenceIndex();
+        var index = result.ById;
         foreach (var source in vm.ElementsById.Values) {
             foreach (var target in EnumerateReferences(source, vm).Distinct()) {
                 // A "non-null" pointer can still be null on a placeholder or a half-filled element.
@@ -50,13 +98,169 @@ public static class DomainReferenceFinder {
                     index[target.Id] = list = [];
                 list.Add(source);
             }
+            foreach (var key in EnumerateNameReferences(source, vm).Distinct()) {
+                if (!result.ByName.TryGetValue(key, out var named))
+                    result.ByName[key] = named = [];
+                named.Add(source);
+            }
         }
-        return index;
+        return result;
+    }
+
+    // --- By-name references ---------------------------------------------------------------------
+
+    /// <summary>
+    /// Names the element refers to that no id pins down: engine-event messages
+    /// ("OnTimer_message_timerId" names every event called OnTimer) and storable template names
+    /// in the market/trade-price name slots (<see cref="FunctionSlotOverrides"/>, Form = Name).
+    /// Id-keyed messages ("&lt;eventId&gt;_message_x", manual events) are id references and go
+    /// through <see cref="EnumerateReferences"/> instead.
+    ///
+    /// Not indexed: ComponentName slots name a component kind ("Storage"), not a VM element;
+    /// "%Component.Property" targets name engine-declared standard params.
+    ///
+    /// Release PathologicSandbox (python estimate): 167 message -> manual event id edges,
+    /// 1164 (source, engine event name) keys, 3259 (source, storable object) name edges over
+    /// 161 objects; no "&lt;paramId&gt;%&lt;paramName&gt;" dynamic references occur.
+    /// </summary>
+    public static IEnumerable<NameKey> EnumerateNameReferences(VmElement e, VirtualMachine vm) {
+        foreach (var m in EnumerateMessages(e, vm))
+            if (!IsIdKeyed(m, out var eventName))
+                yield return new NameKey(NameRefKind.EventName, eventName);
+
+        var function = e switch { Action a => a.Function, Expression ex => ex.Function, _ => null };
+        if (function != null)
+            foreach (var name in StorableNames(function))
+                yield return new NameKey(NameRefKind.ObjectName, name);
+    }
+
+    /// <summary>"&lt;prefix&gt;_message_&lt;param&gt;": id-keyed when the prefix is the owning event's id.</summary>
+    private static bool IsIdKeyed(Message m, out string prefix) {
+        var i = m.Name.IndexOf("_message_", StringComparison.Ordinal);
+        prefix = i > 0 ? m.Name[..i] : m.Name;
+        return i > 0 && ulong.TryParse(prefix, out var id) && id == m.Event.Id;
+    }
+
+    private static IEnumerable<VmElement> MessageEventTargets(VmElement e, VirtualMachine vm) {
+        foreach (var m in EnumerateMessages(e, vm))
+            if (IsIdKeyed(m, out _)) yield return m.Event;
+    }
+
+    private static IEnumerable<Message> EnumerateMessages(VmElement e, VirtualMachine vm) {
+        switch (e) {
+            case Action a:
+                if (a.TargetObject.Message != null) yield return a.TargetObject.Message;
+                if (a.Source?.MessageReference is { } sm) yield return sm;
+                foreach (var ps in a.EventParams ?? [])
+                    if (ps.MessageReference != null) yield return ps.MessageReference;
+                foreach (var m in MessagesInStrings(a.Function?.GetParamStrings(), vm)) yield return m;
+                break;
+            case Expression ex:
+                if (ex.TargetObject.Message != null) yield return ex.TargetObject.Message;
+                if (ex.TargetParam?.Message is { } tm) yield return tm;
+                foreach (var m in MessagesInStrings(ex.Function?.GetParamStrings(), vm)) yield return m;
+                break;
+            case Branch b:
+                foreach (var v in b.BranchVariantInfo ?? [])
+                    if (v.Message != null) yield return v.Message;
+                break;
+            case ActionLine { LoopInfo: { } loop }:
+                if (loop.Name.MessageReference != null) yield return loop.Name.MessageReference;
+                if (loop.Start.MessageReference != null) yield return loop.Start.MessageReference;
+                if (loop.End.MessageReference != null) yield return loop.End.MessageReference;
+                break;
+            case GraphLink gl:
+                foreach (var m in MessagesInStrings(gl.SourceParams, vm)) yield return m;
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Messages written into raw argument strings: "%X_message_y", "ctx%X_message_y" and the
+    /// "ctx&amp;PARAM...X_message_y" operation paths (the message is the part after the last '&amp;').
+    /// </summary>
+    private static IEnumerable<Message> MessagesInStrings(IEnumerable<string?>? strings, VirtualMachine vm) {
+        if (strings == null) yield break;
+        foreach (var s in strings) {
+            if (string.IsNullOrEmpty(s) || !s.Contains("_message_")) continue;
+            var pct = s.IndexOf('%');
+            var body = pct >= 0 ? s[(pct + 1)..] : s;
+            var amp = body.LastIndexOf('&');
+            if (amp >= 0) body = body[(amp + 1)..];
+            if (vm.TryResolveMessage(body, out var m) && m != null) yield return m;
+        }
+    }
+
+    /// <summary>Literal names in the slots <see cref="FunctionSlotOverrides"/> marks as names of storables.</summary>
+    private static IEnumerable<string> StorableNames(VmFunction function) {
+        var type = VmFunction.GetFunctionType(function.Name);
+        if (type == null) yield break;
+        var properties = FunctionSignature.SlotProperties(type);
+        var values = function.GetParamStrings();
+        if (values == null) yield break;
+        for (var i = 0; i < properties.Length && i < values.Count; i++) {
+            if (FunctionSlotOverrides.For(function.Name, properties[i].Name) is not { Form: SlotValueForm.Name }) continue;
+            var text = values[i];
+            if (string.IsNullOrEmpty(text)) continue;
+            if (text[0] == '%') text = text[1..];
+            if (text.Contains('%')) continue; // read from a context/parameter, not a literal
+            foreach (var part in text.Split(';')) {
+                var name = part.Trim();
+                if (name.Length > 0) yield return name;
+            }
+        }
     }
 
     // --- Element-level forward references -------------------------------------------------------
 
-    private static IEnumerable<VmElement> EnumerateReferences(VmElement e, VirtualMachine vm) {
+    private static IEnumerable<VmElement> EnumerateReferences(VmElement e, VirtualMachine vm) =>
+        EnumerateDirectReferences(e, vm)
+            .Concat(MessageEventTargets(e, vm))
+            .Concat(DynamicParamTargets(e, vm));
+
+    /// <summary>
+    /// Parameters named through "&lt;paramId&gt;%&lt;paramName&gt;": the named parameter of the object the
+    /// first parameter holds. The name is a plain string, so renaming the target parameter breaks it.
+    /// </summary>
+    public static IEnumerable<Parameter> DynamicParamTargets(VmElement e, VirtualMachine vm) {
+        IEnumerable<string?>? strings = e switch {
+            Action a => a.Function?.GetParamStrings(),
+            Expression ex => ex.Function?.GetParamStrings(),
+            GraphLink gl => gl.SourceParams,
+            _ => null
+        };
+        if (strings != null)
+            foreach (var s in strings) {
+                if (string.IsNullOrEmpty(s)) continue;
+                var pct = s.IndexOf('%');
+                if (pct <= 0 || !ulong.TryParse(s.AsSpan(0, pct), out var id)) continue;
+                if (vm.GetNullableElement(id) is Parameter dyn &&
+                    NamedParam(dyn, s[(pct + 1)..]) is { } target) yield return target;
+            }
+
+        var sources = new List<ParameterSource>();
+        switch (e) {
+            case Action a:
+                if (a.Source.HasValue) sources.Add(a.Source.Value);
+                if (a.EventParams != null) sources.AddRange(a.EventParams);
+                break;
+            case ActionLine { LoopInfo: { } loop }:
+                sources.Add(loop.Name); sources.Add(loop.Start); sources.Add(loop.End);
+                break;
+        }
+        foreach (var ps in sources)
+            if (ps.DynamicObjectReference is { } d && ps.DynamicParameterName is { } n && NamedParam(d, n) is { } p)
+                yield return p;
+    }
+
+    private static Parameter? NamedParam(Parameter dynamicObject, string name) {
+        if (name.Length == 0 || dynamicObject.Value is not IElementValue { Element: ParameterHolder h }) return null;
+        if (h.StandartParams != null && h.StandartParams.TryGetValue(name, out var sp) && sp != null) return sp;
+        if (h.CustomParams != null && h.CustomParams.TryGetValue(name, out var cp) && cp != null) return cp;
+        return null;
+    }
+
+    private static IEnumerable<VmElement> EnumerateDirectReferences(VmElement e, VirtualMachine vm) {
         switch (e) {
             case Action a:
                 if (a.EventToRaise != null) yield return a.EventToRaise;

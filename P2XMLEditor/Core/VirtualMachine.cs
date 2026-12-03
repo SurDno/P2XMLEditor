@@ -76,12 +76,25 @@ public class VirtualMachine {
 	// Reverse reference map (target id -> the elements that name it), built once on first use and
 	// dropped whenever an element is added or removed. Lets the reference browser answer "where is
 	// this used" from a dictionary lookup instead of a whole-VM scan per element.
-	private Dictionary<ulong, List<VmElement>>? _referrers;
+	private ReferenceIndex? _referrers;
 
+	/// <summary>
+	/// Elements that reference <paramref name="id"/>, by id or by name (an engine event through
+	/// "&lt;EventName&gt;_message_x", a storable object through a market name slot).
+	/// </summary>
 	public IReadOnlyList<VmElement> GetReferrers(ulong id) {
 		_referrers ??= DomainReferenceFinder.BuildReferenceIndex(this);
-		return _referrers.GetValueOrDefault(id) ?? (IReadOnlyList<VmElement>)Array.Empty<VmElement>();
+		return _referrers.For(id, this.GetNullableElement(id));
 	}
+
+	/// <summary>Elements naming <paramref name="key"/> as a string; these do not follow a rename.</summary>
+	public IReadOnlyList<VmElement> GetNameReferrers(NameKey key) {
+		_referrers ??= DomainReferenceFinder.BuildReferenceIndex(this);
+		return _referrers.ByNameOf(key);
+	}
+
+	/// <summary>Drops the cached reverse index (e.g. after a rename changes what names resolve).</summary>
+	public void InvalidateReferrers() => _referrers = null;
 	
 	private Dictionary<string, VmTypeInfo>? _standartParamTypes;
 	public bool TryResolveStandartParamType(string name, out VmTypeInfo type) {
