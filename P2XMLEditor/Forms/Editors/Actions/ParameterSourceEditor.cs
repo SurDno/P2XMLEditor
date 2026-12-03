@@ -404,7 +404,8 @@ public sealed class ParameterSourceEditor : UserControl {
 	/// A literal typed into the editable name box: an object name or a component name. Both
 	/// are written verbatim, so the box only guides and never rewrites the string.
 	/// </summary>
-	private bool LiteralIsNamedObject => _constraint?.Form is SlotValueForm.Name or SlotValueForm.ComponentName;
+	private bool LiteralIsNamedObject => _constraint?.Form is SlotValueForm.Name or SlotValueForm.ComponentName
+		|| NameSlotSources.IsNameString(_constraint?.Form);
 
 	private static string SafeWrite(ParameterSource source) {
 		try {
@@ -769,6 +770,11 @@ public sealed class ParameterSourceEditor : UserControl {
 		_suppressEvents = true;
 		try {
 			_named.Items.Clear();
+			if (NameSlotSources.IsNameString(_constraint?.Form)) {
+				PopulateNameStrings(_constraint!.Form);
+				_named.Text = current;
+				return;
+			}
 			if (_constraint?.Form == SlotValueForm.ComponentName) {
 				foreach (var name in Enum.GetValues<VmComponent>().Where(c => c != VmComponent.None)
 							 .Select(VmTypeHelper.SerializeComponent)
@@ -788,6 +794,15 @@ public sealed class ParameterSourceEditor : UserControl {
 		} finally {
 			_suppressEvents = previouslySuppressed;
 		}
+	}
+
+	/// <summary>
+	/// Event, behavior variable and profile key names: the literals this VM already passes to
+	/// the same function family. Only a guide; the typed text is written unchanged.
+	/// </summary>
+	private void PopulateNameStrings(SlotValueForm form) {
+		foreach (var name in NameSlotSources.For(form, _vm))
+			_named.Items.Add(name);
 	}
 
 	/// <summary>Objects satisfying the slot's component constraint, or all of them when free.</summary>

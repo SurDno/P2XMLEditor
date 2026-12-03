@@ -15,7 +15,19 @@ public enum SlotValueForm {
 	/// The serialized name of a component kind ("Common", "Storage", ...), written as a plain
 	/// string. The engine resolves it with VMBaseEntity.GetComponentByName.
 	/// </summary>
-	ComponentName
+	ComponentName,
+
+	/// <summary>
+	/// A custom event of the blueprint's FlowCanvas graph, written as a plain string. The VM
+	/// does not declare these; suggestions come from <see cref="NameSlotSources"/>.
+	/// </summary>
+	EventName,
+
+	/// <summary>A shared variable of the behavior tree asset, written as a plain string.</summary>
+	BehaviorVariable,
+
+	/// <summary>A key in the player profile (Saves/Profiles.xml), written as a plain string.</summary>
+	ProfileKey
 }
 
 /// <summary>
@@ -73,7 +85,23 @@ public static class FunctionSlotOverrides {
 		[("GameComponent.SetCustomTagsDistribution", "Component")] = new(SlotValueForm.ComponentName),
 		[("GameComponent.ProcessCustomVarGroupObjectAction", "ActionName")] = new(SlotValueForm.ComponentName),
 		[("GameComponent.SetCustomGroupObjectStatuses", "FuncComponentName")] = new(SlotValueForm.ComponentName),
-		[("GameComponent.SetCustomVarGroupObjectStatuses", "StatusName")] = new(SlotValueForm.ComponentName)
+		[("GameComponent.SetCustomVarGroupObjectStatuses", "StatusName")] = new(SlotValueForm.ComponentName),
+
+		// Free-text names forwarded outside the VM; see NameSlotSources for where each goes and
+		// where its suggestions come from.
+		[("BlueprintComponent.SendEvent", "EventName")] = new(SlotValueForm.EventName),
+		[("BehaviorComponent.SetValue", "VariableName")] = new(SlotValueForm.BehaviorVariable),
+		[("BehaviorComponent.SetBoolValue", "VariableName")] = new(SlotValueForm.BehaviorVariable),
+		[("BehaviorComponent.SetIntValue", "VariableName")] = new(SlotValueForm.BehaviorVariable),
+		[("BehaviorComponent.SetFloatValue", "VariableName")] = new(SlotValueForm.BehaviorVariable),
+		[("GameComponent.GetProfileValue", "ProfileName")] = new(SlotValueForm.ProfileKey),
+		[("GameComponent.GetProfileBoolValue", "ProfileName")] = new(SlotValueForm.ProfileKey),
+		[("GameComponent.GetProfileIntValue", "ProfileName")] = new(SlotValueForm.ProfileKey),
+		[("GameComponent.GetProfileFloatValue", "ProfileName")] = new(SlotValueForm.ProfileKey),
+		[("GameComponent.SetProfileValue", "ProfileName")] = new(SlotValueForm.ProfileKey),
+		[("GameComponent.SetProfileBoolValue", "ProfileName")] = new(SlotValueForm.ProfileKey),
+		[("GameComponent.SetProfileIntValue", "ProfileName")] = new(SlotValueForm.ProfileKey),
+		[("GameComponent.SetProfileFloatValue", "ProfileName")] = new(SlotValueForm.ProfileKey)
 	};
 
 	public static SlotConstraint? For(string functionName, string slotName) =>
