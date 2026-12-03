@@ -18,6 +18,7 @@ public class AlphaXElementConditionWriter : IAlphaXElementWriter<Condition> {
 		obj.Add(
 			new XElement("Operation", element.Operation.Serialize()),
 			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
+			element.RawConditionType != null ? new XElement("ConditionType", element.RawConditionType) : null,
 			new XElement("OrderIndex", element.OrderIndex),
 			CreateGuidElement(element.Id)
 		);

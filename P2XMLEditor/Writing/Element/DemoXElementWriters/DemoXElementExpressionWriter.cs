@@ -26,13 +26,19 @@ public class DemoXElementExpressionWriter : IDemoXElementWriter<Expression> {
 		obj.Add(CreateDemoListElement("SourceParams", element.Function?.GetParamStrings() ?? []));
 		obj.Add(new XElement("LocalContext", element.LocalContext.Id));
 
-		if (!settings.RemoveDefaultValueTypes || element.Inversion) obj.Add(CreateDemoBoolElement("Inversion", element.Inversion));
-
 		obj.Add(
 			CreateDemoListElementAsLong("FormulaChilds", element.FormulaChilds?.Select(c => c.Id) ?? []),
-			CreateDemoListElement("FormulaOperations", element.FormulaOperations?.Select(o => o.Serialize()) ?? []),
-			CreateGuidElement(element.Id)
+			CreateDemoListElement("FormulaOperations", element.FormulaOperations?.Select(o => o.Serialize()) ?? [])
 		);
+
+		if (element.RawParent != null)
+			obj.Add(new XElement("Parent", element.RawParent));
+		if (element.RawOrderIndex != null)
+			obj.Add(new XElement("OrderIndex", element.RawOrderIndex));
+
+		if (!settings.RemoveDefaultValueTypes || element.Inversion) obj.Add(CreateDemoBoolElement("Inversion", element.Inversion));
+
+		obj.Add(CreateGuidElement(element.Id));
 
 		return obj;
 	}

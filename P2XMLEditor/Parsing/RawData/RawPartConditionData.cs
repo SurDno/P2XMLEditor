@@ -7,6 +7,7 @@ public struct RawPartConditionData {
 	public ulong? FirstExpressionId;
 	public ulong? SecondExpressionId;
 	public int OrderIndex;
+	public string? LocalContext;
 
 	public override int GetHashCode() => Id.GetHashCode();
 }

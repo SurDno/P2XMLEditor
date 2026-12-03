@@ -29,6 +29,10 @@ public class Expression(ulong id) : VmElement(id), IFiller<RawExpressionData>, I
 
 	public VmFunction? Function;
 
+	// Demo/Alpha editor fields, kept verbatim for roundtrip
+	public string? RawParent { get; set; }
+	public string? RawOrderIndex { get; set; }
+
 
 	public override bool IsOrphaned() {
 		return LocalContext.Element switch {
@@ -77,6 +81,8 @@ public class Expression(ulong id) : VmElement(id), IFiller<RawExpressionData>, I
 		if (data.FormulaChilds != null)
 			FormulaChilds = data.FormulaChilds.Select(vm.GetElement<Expression>).ToList();
 		FormulaOperations = data.FormulaOperations?.Select(e => e.Deserialize<FormulaOperation>()).ToList();
+		RawParent = data.Parent;
+		RawOrderIndex = data.OrderIndex;
 	}
 	
 	public static Expression New(VirtualMachine vm, ulong id, VmElement parent) {

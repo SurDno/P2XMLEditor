@@ -29,7 +29,8 @@ public class AlphaXElementConditionLoader : IParser<RawConditionData> {
 				PredicateIds = ParseDemoListAsUlong(element, "Predicates").ToArray(),
 				Operation = element.Element("Operation")!.Value.Deserialize<ConditionOperation>(),
 				Name = element.Element("Name") != null ? element.Element("Name")!.Value : string.Empty,
-				OrderIndex = int.Parse(element.Element("OrderIndex")!.Value)
+				OrderIndex = int.Parse(element.Element("OrderIndex")!.Value),
+				ConditionType = element.Element("ConditionType")?.Value
 			};
 
 			raws.Add(raw);

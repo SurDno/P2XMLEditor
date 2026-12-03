@@ -8,6 +8,7 @@ public struct RawConditionData {
 	public ConditionOperation Operation;
 	public string Name;
 	public int OrderIndex;
+	public string? ConditionType;
 
 	public override int GetHashCode() => Id.GetHashCode();
 }
