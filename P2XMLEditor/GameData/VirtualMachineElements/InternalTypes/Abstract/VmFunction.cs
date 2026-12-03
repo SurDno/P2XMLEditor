@@ -4,13 +4,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using P2XMLEditor.Core;
+using P2XMLEditor.Logging;
 
 namespace P2XMLEditor.GameData.VirtualMachineElements.InternalTypes.Abstract;
 
 public abstract class VmFunction {
 
 
-	public string Name => _functionNames[GetType()];
+	public virtual string Name =>_functionNames[GetType()];
 	public abstract VmType ReturnType { get; }
 	public abstract int ParamCount { get; }
 	public abstract List<string>? GetParamStrings();
@@ -42,8 +43,11 @@ public abstract class VmFunction {
 	public static Type? GetFunctionType(string name) => _functionTypes.GetValueOrDefault(name);
 
 	public static VmFunction GetFunction(string name, VirtualMachine vm, string[] parameters) {
-		if (!_functionTypes.TryGetValue(name, out var type))
-			throw new ArgumentException($"Unknown function name: {name}");
+		if (!_functionTypes.TryGetValue(name, out var type)) {
+			// Keep the call verbatim rather than failing the whole VM load; UnknownFunctionCheck reports it.
+			Logger.Log(LogLevel.Warning, $"Unknown function name '{name}'; kept verbatim as an unknown function.");
+			return new UnknownFunction(name, parameters);
+		}
 			
 		return (VmFunction)Activator.CreateInstance(type, vm, parameters)! ?? throw new InvalidOperationException();
 	}

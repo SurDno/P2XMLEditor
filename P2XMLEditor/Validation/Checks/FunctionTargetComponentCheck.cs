@@ -22,7 +22,7 @@ namespace P2XMLEditor.Validation.Checks;
 /// objects are engine-imported or undefined here, so their real component set is unknown.
 /// Release corpora: 0 hits over 12827 checked calls (Sandbox 11296).
 ///
-/// Unknown function names cannot reach this check: VmFunction.GetFunction throws on load. A
+/// Unknown function names load as UnknownFunction and are reported by UnknownFunctionCheck. A
 /// DoFunction action with no function at all is still reported (0 in vanilla).
 /// </summary>
 public sealed class FunctionTargetComponentCheck : VmCheck {
