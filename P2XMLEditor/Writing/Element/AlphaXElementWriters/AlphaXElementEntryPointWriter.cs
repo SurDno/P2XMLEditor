@@ -11,6 +11,10 @@ public class AlphaXElementEntryPointWriter : IAlphaXElementWriter<EntryPoint> {
 	public XElement ToXml(EntryPoint element, WriterSettings settings) {
 		var obj = new XElement("object");
 
+		if (element.AssociatedEntryPoint != null)
+			obj.Add(new XElement("AssociatedEntryPoint", element.AssociatedEntryPoint.Id));
+		else if (element.AssociatedEntryPointRaw != null)
+			obj.Add(new XElement("AssociatedEntryPoint", element.AssociatedEntryPointRaw));
 		if (element.ActionLine != null)
 			obj.Add(new XElement("ActionLine", element.ActionLine.Id));
 		obj.Add(

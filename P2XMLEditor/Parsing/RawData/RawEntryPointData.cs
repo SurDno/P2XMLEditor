@@ -5,6 +5,7 @@ public struct RawEntryPointData {
 	public string Name;
 	public ulong? ActionLineId;
 	public ulong? ParentId;
+	public string? AssociatedEntryPoint; // demo/alpha only, kept verbatim
 
 	public override int GetHashCode() => Id.GetHashCode();
 }

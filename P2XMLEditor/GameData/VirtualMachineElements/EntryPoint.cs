@@ -17,12 +17,20 @@ public class EntryPoint(ulong id) : VmElement(id), IFiller<RawEntryPointData> {
 	public string Name { get; set; }
 	public ActionLine? ActionLine { get; set; }
 	public VmEither<State, Graph, Branch, Speech, Talking>? Parent { get; set; }
+	// Demo/alpha only. Resolved when the raw value names an entry point; the raw text is kept
+	// either way so an unresolvable value still round-trips.
+	public EntryPoint? AssociatedEntryPoint { get; set; }
+	public string? AssociatedEntryPointRaw { get; set; }
 
 
 	public void FillFromRawData(RawEntryPointData data, VirtualMachine vm) {
 		Name = data.Name;
 		ActionLine = data.ActionLineId.HasValue ? vm.GetElement<ActionLine>(data.ActionLineId.Value) : null;
 		Parent = data.ParentId.HasValue ? (VmEither<State, Graph, Branch, Speech, Talking>?)vm.GetElement<State, Graph, Branch, Speech, Talking>(data.ParentId.Value) : null;
+		AssociatedEntryPointRaw = data.AssociatedEntryPoint;
+		AssociatedEntryPoint = ulong.TryParse(data.AssociatedEntryPoint, out var assocId)
+			? vm.GetNullableElement(assocId) as EntryPoint
+			: null;
 	}
 	
 	/// <summary>
