@@ -48,6 +48,11 @@ public class DemoXElementEventLoader : IParser<RawEventData> {
 				ConditionId = element.Element("Condition") != null ?
 					ulong.Parse(element.Element("Condition")!.Value) : null,
 				GameTimeContext = element.Element("GameTimeContext")?.Value,
+				DisplayName = element.Element("DisplayName")?.Value,
+				TimeLinePosition = element.Element("TimeLinePosition")?.Value,
+				EventType = element.Element("EventType")?.Value,
+				Enabled = element.Element("Enabled")?.Value,
+				ParentFolder = element.Element("ParentFolder")?.Value,
 				MessagesInfo = messagesInfo.Count > 0 ? messagesInfo.ToArray() : null
 			};
 

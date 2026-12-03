@@ -13,21 +13,28 @@ public class AlphaXElementEventWriter : IAlphaXElementWriter<Event> {
 	public XElement ToXml(Event element, WriterSettings settings) {
 		var obj = new XElement("object");
 
+		if (element.DisplayName != null) obj.Add(new XElement("DisplayName", element.DisplayName));
+		if (element.TimeLinePosition != null) obj.Add(new XElement("TimeLinePosition", element.TimeLinePosition));
+
 		obj.Add(new XElement("EventTime", element.EventTime.ToString("d\\.hh\\:mm\\:ss")));
 
 		// The demo names this flag "Procedural", which is the tag the loader reads back; the writer
 		// wrote "Manual" — the release format's name — so it round-tripped through neither reader.
 		if (!settings.RemoveDefaultValueTypes || !element.Manual) obj.Add(CreateDemoBoolElement("Procedural", element.Manual));
 
+		if (element.EventType != null) obj.Add(new XElement("EventType", element.EventType));
 		obj.Add(new XElement("EventRaisingType", element.EventRaisingType.Serialize()));
 
 		if (!settings.RemoveDefaultValueTypes || !element.ChangeTo) obj.Add(CreateDemoBoolElement("ChangeTo", element.ChangeTo));
 
 		if (!settings.RemoveDefaultValueTypes || !element.Repeated) obj.Add(CreateDemoBoolElement("Repeated", element.Repeated));
 
+		if (element.Enabled != null) obj.Add(new XElement("Enabled", element.Enabled));
+
 		obj.Add(CreateDemoStringElement("GameTimeContext", element.GameTimeContext));
 		obj.Add(CreateDemoStringElement("Name", element.Name));
 		obj.Add(new XElement("Parent", element.Parent.Id));
+		if (element.ParentFolder != null) obj.Add(new XElement("ParentFolder", element.ParentFolder));
 
 		if (element.EventParameter != null)
 			obj.Add(new XElement("EventParameter", element.EventParameter.Id));
