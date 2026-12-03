@@ -24,7 +24,8 @@ public class AlphaXElementParameterWriter : IAlphaXElementWriter<Parameter> {
 			styledType += "%";
 		obj.Add(CreateDemoStringElement("Type", styledType));
 		obj.Add(CreateDemoStringElement("Value", element.SerializedValue));
-		if (element.ConstantFlag != null) obj.Add(new XElement("Constant", element.ConstantFlag));
+		// Always present in the corpora; every Implicit parameter is Constant.
+		obj.Add(new XElement("Constant", element.ConstantFlag ?? (element.Implicit ? "True" : "False")));
 
 		if (!settings.RemoveDefaultValueTypes || element.Implicit) obj.Add(CreateDemoBoolElement("Implicit", element.Implicit));
 		if (element.MinValue != null) obj.Add(new XElement("MinValue", element.MinValue));

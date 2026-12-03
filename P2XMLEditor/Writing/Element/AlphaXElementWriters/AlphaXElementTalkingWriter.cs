@@ -18,7 +18,8 @@ public class AlphaXElementTalkingWriter : IAlphaXElementWriter<Talking> {
 			CreateDemoListElementAsLong("EventLinks", element.EventLinks.Select(l => l.Id)),
 			new XElement("GraphType", "GRAPH_TYPE_TALKING")
 		);
-		if (element.InputParamsInfo != null) obj.Add(new XElement("InputParamsInfo", element.InputParamsInfo));
+		// Every alpha talking carries InputParamsInfo (empty).
+		obj.Add(new XElement("InputParamsInfo", element.InputParamsInfo ?? ""));
 		if (element.NotifyUsersInfo != null) obj.Add(CreateDemoListElement("NotifyUsersInfo", element.NotifyUsersInfo));
 		obj.Add(CreateDemoListElementAsLong("EntryPoints", element.EntryPoints.Select(e => e.Id)));
 
@@ -32,7 +33,7 @@ public class AlphaXElementTalkingWriter : IAlphaXElementWriter<Talking> {
 		if (element.OutputLinkIds != null) obj.Add(CreateDemoListElementAsLong("OutputLinks", element.OutputLinkIds));
 
 		if (!settings.RemoveDefaultValueTypes || element.Initial) obj.Add(CreateDemoBoolElement("Initial", element.Initial));
-		obj.Add(Helper.InnerXmlHelper.CreateInnerListElement("Comments", element.CommentsList));
+		obj.Add(Helper.InnerXmlHelper.CreateInnerListElement("Comments", element.CommentsList ?? ""));
 
 		obj.Add(
 			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),

@@ -16,9 +16,9 @@ public class AlphaXElementFunctionalComponentWriter : IAlphaXElementWriter<Funct
 		// the writer dropped them, so a component came back with none across a save.
 		obj.Add(CreateDemoListElementAsLong("Events", element.Events?.Select(e => e.Id) ?? []));
 
-		if (element.Required != null) obj.Add(new XElement("Required", element.Required));
+		obj.Add(new XElement("Required", element.Required ?? "True"));
 		if (!settings.RemoveDefaultValueTypes || element.Main) obj.Add(CreateDemoBoolElement("Main", element.Main));
-		if (element.Enabled != null) obj.Add(new XElement("Enabled", element.Enabled));
+		obj.Add(new XElement("Enabled", element.Enabled ?? "True"));
 		if (element.ObjectType != null) obj.Add(new XElement("ObjectType", element.ObjectType));
 		if (element.EngineData != null) obj.Add(new XElement("EngineData", element.EngineData));
 
@@ -26,9 +26,8 @@ public class AlphaXElementFunctionalComponentWriter : IAlphaXElementWriter<Funct
 		if (element.LoadPriority != 0)
 			obj.Add(new XElement("LoadPriority", element.LoadPriority));
 
-		if (element.UsingConditions != null)
-			obj.Add(new XElement("UsingConditions" + ".List",
-				XElement.Parse("<r>" + element.UsingConditions + "</r>").Nodes()));
+		obj.Add(new XElement("UsingConditions" + ".List",
+			XElement.Parse("<r>" + (element.UsingConditions ?? "") + "</r>").Nodes()));
 
 		obj.Add(
 			CreateDemoStringElement("Name", element.Name),
