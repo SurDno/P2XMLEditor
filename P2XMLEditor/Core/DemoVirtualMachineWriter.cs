@@ -101,9 +101,14 @@ public class DemoVirtualMachineWriter(string vmPath, VirtualMachine virtualMachi
 	}
 
 	/// <summary>
-	/// Demo localizations are stored inline inside GameString.xml — no separate folder needed.
+	/// Demo texts are stored inline inside GameString.xml, but the shipped demo VMs also carry a
+	/// Localizations/ folder (which the reader prefers). Rewrite it when the source had one, in the
+	/// demo format: BOM, LF line ends, GameString.xml element order (not sorted by id).
 	/// </summary>
-	protected override void SaveLocalizations(WriterSettings settings) { }
+	protected override void SaveLocalizations(WriterSettings settings) {
+		if (!Vm.HasLocalizationsFolder) return;
+		WriteLocalizationsFolder(Vm.GetElementsByType<GameString>(), "\n");
+	}
 
 	/// <summary>
 	/// The editor comment store: plain (ungzipped) xml under USERCOMMENT/, written only when the VM

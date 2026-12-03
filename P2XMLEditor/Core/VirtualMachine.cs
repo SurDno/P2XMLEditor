@@ -59,6 +59,9 @@ public class VirtualMachine {
 		[typeof(UserComment)] = []
 	};
 	public HashSet<string> Languages { get; } = [];
+	/// <summary>True when the VM was loaded from a directory carrying a Localizations/ folder
+	/// (always for release, also for the demo VMs, which keep it next to the inline texts).</summary>
+	public bool HasLocalizationsFolder { get; set; }
 
 	// fast access cache
 	private Dictionary<string, Message>? _messageIndex;
