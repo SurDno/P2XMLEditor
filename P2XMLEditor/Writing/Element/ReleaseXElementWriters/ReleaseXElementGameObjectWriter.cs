@@ -12,12 +12,10 @@ public class ReleaseXElementGameObjectWriter : ReleaseXElementParameterHolderWri
 		// Reverse order here since we're using AddFirst.
 		if (!settings.RemoveDefaultValueTypes || element.Instantiated)
 			xElement.AddFirst(CreateBoolElement("Instantiated", element.Instantiated));
-		if (element.EngineBaseTemplateId != null)
-			xElement.AddFirst(CreateSelfClosingElement("EngineBaseTemplateID", element.EngineBaseTemplateId));
-		if (element.EngineTemplateId != null)
-			xElement.AddFirst(CreateSelfClosingElement("EngineTemplateID", element.EngineTemplateId));
-		if (element.WorldPositionGuid != null)
-			xElement.AddFirst(CreateSelfClosingElement("WorldPositionGuid", element.WorldPositionGuid));
+		// Every Release game object carries all three, self-closing when empty.
+		xElement.AddFirst(CreateSelfClosingElement("EngineBaseTemplateID", element.EngineBaseTemplateId));
+		xElement.AddFirst(CreateSelfClosingElement("EngineTemplateID", element.EngineTemplateId));
+		xElement.AddFirst(CreateSelfClosingElement("WorldPositionGuid", element.WorldPositionGuid));
 		return EnsureFullClosingTag(xElement);
 	}
 }

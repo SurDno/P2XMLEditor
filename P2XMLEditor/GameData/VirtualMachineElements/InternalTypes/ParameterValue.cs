@@ -151,6 +151,8 @@ public class BasicValue<T>(string type, T value) : ParameterValue {
 	public T TypedValue { get; set; } = value;
 	public override string Serialize() {
 		if (TypedValue is Guid guid) return guid.ToString("N");
+		// Invariant so floats are always written "0.5", never "0,5", regardless of the user's locale.
+		if (TypedValue is float f) return f.ToString(CultureInfo.InvariantCulture);
 		return TypedValue?.ToString() ?? string.Empty;
 	}
 	public override bool Is<TVal>() => TypedValue is TVal;
