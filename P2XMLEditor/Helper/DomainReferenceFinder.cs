@@ -28,6 +28,15 @@ public static class DomainReferenceFinder {
         vm.GetReferrers(target.Id);
 
     /// <summary>
+    /// The elements the given one names (outgoing direction), deduplicated and without itself.
+    /// Computed on demand for a single element — cheap, unlike the reverse direction.
+    /// </summary>
+    public static IEnumerable<VmElement> GetForwardReferences(VmElement source, VirtualMachine vm) =>
+        EnumerateReferences(source, vm)
+            .Where(t => !ReferenceEquals(t, null) && t.Id != source.Id)
+            .DistinctBy(t => t.Id);
+
+    /// <summary>
     /// target id → the elements that reference it. One forward pass over every element; a source
     /// that names a target through several surfaces is listed once.
     /// </summary>
