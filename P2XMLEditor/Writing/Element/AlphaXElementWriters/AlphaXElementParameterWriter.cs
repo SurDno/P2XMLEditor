@@ -11,19 +11,20 @@ public class AlphaXElementParameterWriter : IAlphaXElementWriter<Parameter> {
 	public XElement ToXml(Parameter element, WriterSettings settings) {
 		var obj = new XElement("object");
 
-		obj.Add(CreateDemoStringElement("Name", element.Name));
-		obj.Add(CreateDemoVerbatimElement("DisplayName", element.DisplayName));
+		// Alpha writes Name, ComponentName, DisplayName and Value on every parameter, empty when unset.
+		obj.Add(CreateDemoVerbatimElement("Name", element.Name ?? ""));
 		// The owner component by name, which is how the demo records it — the id form the release
 		// uses has no place here. Absent for a custom parameter, exactly as FindOwnerComponent
 		// answers null for one, matching the real files.
 		if (!settings.StripNames)
-			obj.Add(CreateDemoStringElement("ComponentName", element.FindOwnerComponent()?.Name));
+			obj.Add(CreateDemoVerbatimElement("ComponentName", element.FindOwnerComponent()?.Name ?? ""));
+		obj.Add(CreateDemoVerbatimElement("DisplayName", element.DisplayName ?? ""));
 
 		var styledType = element.Type;
 		if (element.Type.StartsWith("System"))
 			styledType += "%";
 		obj.Add(CreateDemoStringElement("Type", styledType));
-		obj.Add(CreateDemoStringElement("Value", element.SerializedValue));
+		obj.Add(CreateDemoVerbatimElement("Value", element.SerializedValue ?? ""));
 		// Always present in the corpora; every Implicit parameter is Constant.
 		obj.Add(CreateDemoVerbatimElement("Constant", element.ConstantFlag ?? (element.Implicit ? "True" : "False")));
 

@@ -12,7 +12,6 @@ public class DemoXElementMindMapNodeContentWriter : IDemoXElementWriter<MindMapN
 		var obj = CreateDemoBaseElement(element.Id);
 
 		obj.Add(
-			new XElement("Parent", element.Parent.Id),
 			new XElement("ContentType", element.ContentType.Serialize()),
 			new XElement("Number", element.Number),
 			new XElement("ContentDescriptionText", element.ContentDescriptionText.Id)
@@ -24,6 +23,7 @@ public class DemoXElementMindMapNodeContentWriter : IDemoXElementWriter<MindMapN
 		obj.Add(
 			new XElement("ContentCondition", element.ContentCondition.Id),
 			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
+			new XElement("Parent", element.Parent.Id),
 			CreateGuidElement(element.Id)
 		);
 

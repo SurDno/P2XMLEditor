@@ -12,12 +12,12 @@ public class DemoXElementParameterWriter : IDemoXElementWriter<Parameter> {
 		var obj = CreateDemoBaseElement(element.Id);
 
 		obj.Add(CreateDemoStringElement("Name", element.Name));
-		obj.Add(CreateDemoVerbatimElement("DisplayName", element.DisplayName));
 		// The owner component by name, which is how the demo records it — the id form the release
 		// uses has no place here. Absent for a custom parameter, exactly as FindOwnerComponent
 		// answers null for one, matching the real files.
 		if (!settings.StripNames)
 			obj.Add(CreateDemoStringElement("ComponentName", element.FindOwnerComponent()?.Name));
+		obj.Add(CreateDemoVerbatimElement("DisplayName", element.DisplayName));
 
 		var styledType = element.Type;
 		if (element.Type.StartsWith("System"))

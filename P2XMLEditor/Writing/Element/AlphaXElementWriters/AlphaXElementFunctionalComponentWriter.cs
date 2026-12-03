@@ -22,9 +22,9 @@ public class AlphaXElementFunctionalComponentWriter : IAlphaXElementWriter<Funct
 		obj.Add(CreateDemoVerbatimElement("ObjectType", element.ObjectType));
 		obj.Add(CreateDemoVerbatimElement("EngineData", element.EngineData));
 
-		// Corpus order puts LoadPriority before UsingConditions.List/Name/Parent.
-		if (element.LoadPriority != 0)
-			obj.Add(new XElement("LoadPriority", element.LoadPriority));
+		// Corpus order puts LoadPriority before UsingConditions.List/Name/Parent. Always present —
+		// the loader requires it, so dropping a 0 broke the reload.
+		obj.Add(new XElement("LoadPriority", element.LoadPriority));
 
 		obj.Add(new XElement("UsingConditions" + ".List",
 			XElement.Parse("<r>" + (element.UsingConditions ?? "") + "</r>").Nodes()));

@@ -15,6 +15,8 @@ public class DemoXElementGraphWriter : IDemoXElementWriter<Graph> {
 
 		obj.Add(CreateDemoListElementAsLong("States", element.States.Select(s => s.Id)));
 		obj.Add(CreateDemoListElementAsLong("EventLinks", element.EventLinks.Select(l => l.Id)));
+		if (element.SubstituteGraph != null)
+			obj.Add(new XElement("SubstituteGraph", element.SubstituteGraph.Value.Id));
 		
 		obj.Add(new XElement("GraphType", element.GraphType));
 		obj.Add(CreateDemoVerbatimElement("InputParamsInfo", element.InputParamsInfoText));
@@ -53,9 +55,6 @@ public class DemoXElementGraphWriter : IDemoXElementWriter<Graph> {
 			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
 			new XElement("Parent", element.Parent.Id)
 		);
-
-		if (element.SubstituteGraph != null)
-			obj.Add(new XElement("SubstituteGraph", element.SubstituteGraph.Value.Id));
 
 		obj.Add(CreateDemoVerbatimElement("ParentFolder", element.ParentFolder));
 		obj.Add(CreateGuidElement(element.Id));

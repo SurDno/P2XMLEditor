@@ -28,8 +28,7 @@ public class AlphaXElementTalkingWriter : IAlphaXElementWriter<Talking> {
 		obj.Add(new XElement("Owner", element.Owner.Id));
 		obj.Add(CreateGraphPointElement("GraphPosition", element.GraphPosition));
 
-		if (element.InputLinks?.Any() == true)
-			obj.Add(CreateDemoListElementAsLong("InputLinks", element.InputLinks.Select(l => l.Id)));
+		obj.Add(CreateDemoListElementAsLong("InputLinks", element.InputLinks?.Select(l => l.Id) ?? []));
 		if (element.OutputLinkIds != null) obj.Add(CreateDemoListElementAsLong("OutputLinks", element.OutputLinkIds));
 
 		if (!settings.RemoveDefaultValueTypes || element.Initial) obj.Add(CreateDemoBoolElement("Initial", element.Initial));

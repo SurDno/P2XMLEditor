@@ -12,7 +12,6 @@ public class AlphaXElementMindMapNodeContentWriter : IAlphaXElementWriter<MindMa
 		var obj = new XElement("object");
 
 		obj.Add(
-			new XElement("Parent", element.Parent.Id),
 			new XElement("ContentType", element.ContentType.Serialize()),
 			new XElement("Number", element.Number),
 			new XElement("ContentDescriptionText", element.ContentDescriptionText.Id)
@@ -23,7 +22,8 @@ public class AlphaXElementMindMapNodeContentWriter : IAlphaXElementWriter<MindMa
 
 		obj.Add(
 			new XElement("ContentCondition", element.ContentCondition.Id),
-			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
+			settings.StripNames ? null : CreateDemoVerbatimElement("Name", element.Name ?? ""),
+			new XElement("Parent", element.Parent.Id),
 			CreateGuidElement(element.Id)
 		);
 

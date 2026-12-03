@@ -15,15 +15,17 @@ public class AlphaXElementExpressionWriter : IAlphaXElementWriter<Expression> {
 
 		obj.Add(
 			new XElement("ExpressionType", element.ExpressionType.Serialize()),
-			CreateDemoStringElement("TargetFunctionName", element.Function?.Name ?? ""),
 			CreateDemoStringElement("TargetObjUniName", element.TargetObject.Write()),
-			CreateDemoStringElement("TargetParamName", element.TargetParam?.Write() ?? "")
+			// Alpha writes both on every expression, empty when unset.
+			CreateDemoVerbatimElement("TargetFunctionName", element.Function?.Name ?? ""),
+			CreateDemoVerbatimElement("TargetParamName", element.TargetParam?.Write() ?? "")
 		);
+
+		obj.Add(CreateDemoListElement("SourceParamNames", element.Function?.GetParamStrings() ?? []));
 
 		if (element.Const != null)
 			obj.Add(new XElement("Const", element.Const.Id));
 
-		obj.Add(CreateDemoListElement("SourceParamNames", element.Function?.GetParamStrings() ?? []));
 		obj.Add(new XElement("LocalContext", element.LocalContext.Id));
 
 		obj.Add(

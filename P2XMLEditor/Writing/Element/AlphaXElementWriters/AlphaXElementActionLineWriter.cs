@@ -34,7 +34,7 @@ public class AlphaXElementActionLineWriter : IAlphaXElementWriter<ActionLine> {
 			: ""));
 
 		obj.Add(
-			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
+			settings.StripNames ? null : CreateDemoVerbatimElement("Name", element.Name ?? ""),
 			new XElement("LocalContext", element.LocalContext.Id),
 			new XElement("OrderIndex", element.OrderIndex),
 			// Always present per Demo format

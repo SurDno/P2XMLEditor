@@ -20,10 +20,11 @@ public class DemoXElementExpressionWriter : IDemoXElementWriter<Expression> {
 			CreateDemoStringElement("TargetParam", element.TargetParam?.Write() ?? "")
 		);
 
+		obj.Add(CreateDemoListElement("SourceParams", element.Function?.GetParamStrings() ?? []));
+
 		if (element.Const != null)
 			obj.Add(new XElement("Const", element.Const.Id));
 
-		obj.Add(CreateDemoListElement("SourceParams", element.Function?.GetParamStrings() ?? []));
 		obj.Add(new XElement("LocalContext", element.LocalContext.Id));
 
 		obj.Add(

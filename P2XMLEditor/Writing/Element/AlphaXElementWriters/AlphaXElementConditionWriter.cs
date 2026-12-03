@@ -17,7 +17,7 @@ public class AlphaXElementConditionWriter : IAlphaXElementWriter<Condition> {
 		
 		obj.Add(
 			new XElement("Operation", element.Operation.Serialize()),
-			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
+			settings.StripNames ? null : CreateDemoVerbatimElement("Name", element.Name),
 			CreateDemoVerbatimElement("ConditionType", element.RawConditionType),
 			new XElement("OrderIndex", element.OrderIndex),
 			CreateGuidElement(element.Id)
