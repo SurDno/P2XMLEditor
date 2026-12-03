@@ -29,7 +29,11 @@ public static class VmValidator {
 	/// builds one mid-run. Per-check durations go to the log at <see cref="LogLevel.Performance"/>.
 	/// </summary>
 	public static List<ValidationIssue> RunAll(VirtualMachine vm, IProgress<ValidationProgress>? progress, CancellationToken token) {
-		var checks = AllChecks();
+		// Checks the user switched off in the results window are skipped entirely.
+		var disabled = SettingsManager.Settings.DisabledValidationChecks;
+		var checks = disabled is { Count: > 0 }
+			? (IReadOnlyList<VmCheck>)AllChecks().Where(c => !disabled.Contains(c.Name)).ToList()
+			: AllChecks();
 		var total = checks.Count;
 		var issues = new List<ValidationIssue>();
 		var overall = Stopwatch.StartNew();
