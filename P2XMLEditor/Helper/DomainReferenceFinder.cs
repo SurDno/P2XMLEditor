@@ -309,9 +309,24 @@ public static class DomainReferenceFinder {
         if (ps.PrefixHolder != null) yield return ps.PrefixHolder;
         foreach (var x in HierarchyTargets(ps.HierarchyReference)) yield return x;
         foreach (var x in HierarchyTargets(ps.PrefixHierarchy)) yield return x;
-        if (ps.LiteralValue is IElementValue ev && ev.Element != null) yield return ev.Element;
-        if (ps.LiteralValue is IHierarchyValue hv)
-            foreach (var x in HierarchyTargets(hv.Hierarchy)) yield return x;
+        foreach (var x in ValueTargets(ps.LiteralValue)) yield return x;
+    }
+
+    // A literal value: a reference (typed, qualified like "ISampleRef%IModel", or holding an id of
+    // the wrong kind), a hierarchy path, or a list of those.
+    private static IEnumerable<VmElement> ValueTargets(ParameterValue? value) {
+        switch (value) {
+            case IElementValue { Element: { } el }:
+                yield return el;
+                break;
+            case IHierarchyValue hv:
+                foreach (var x in HierarchyTargets(hv.Hierarchy)) yield return x;
+                break;
+            case CommonListValue list:
+                foreach (var item in list.TypedValue)
+                    foreach (var x in ValueTargets(item)) yield return x;
+                break;
+        }
     }
 
     private static IEnumerable<VmElement> EventOwnerTargets(EventOwner? owner) {
