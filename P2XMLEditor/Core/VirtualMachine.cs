@@ -103,6 +103,17 @@ public class VirtualMachine {
 			foreach (var (key, parameter) in holder.StandartParams)
 				if (parameter != null) map.TryAdd(key, VmTypeHelper.GetVmTypeInfo(parameter.Type, this));
 		}
+		// Engine-declared component properties the data never sets: fall back to the registry so
+		// they still resolve. Data wins (TryAdd), and the serialized type goes through the same
+		// conversion as data; MappedType covers a string the converter does not recognise.
+		foreach (var key in ComponentPropertyRegistry.AllKeys) {
+			if (map.ContainsKey(key) || !ComponentPropertyRegistry.TryGet(key, out var prop) || prop.MappedType == null)
+				continue;
+			var info = prop.SerializedType != null ? VmTypeHelper.GetVmTypeInfo(prop.SerializedType, this) : null;
+			if (info == null || info.BaseType == P2XMLEditor.GameData.Enums.VmType.Unknown)
+				info = new VmTypeInfo(prop.MappedType.Value);
+			map.TryAdd(key, info);
+		}
 		return map;
 	}
 
