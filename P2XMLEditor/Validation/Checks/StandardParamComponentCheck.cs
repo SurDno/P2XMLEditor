@@ -15,16 +15,15 @@ namespace P2XMLEditor.Validation.Checks;
 /// to bind to, and a key naming a property its component does not declare cannot be resolved.
 ///
 /// Membership is only checked on concrete holders that declare at least one component on their
-/// inheritance chain. Property names are only checked for components the generated
-/// ComponentPropertyRegistry knows (it omits some, e.g. OutdoorCrowdComponent).
+/// inheritance chain. Property names are checked against the generated ComponentPropertyRegistry,
+/// which covers every engine [Property] (a component that declares none has no valid key) and every
+/// standard-param key in the Release, Demo and Alpha corpora.
 /// Release corpora: 0 hits over 67392 standard params (Sandbox 47760).
 /// </summary>
 public sealed class StandardParamComponentCheck : VmCheck {
 	public override string Name => "Parameter: standard param matches component";
 
 	public override IEnumerable<ValidationIssue> Run(VirtualMachine vm) {
-		var knownComponents = new HashSet<string>(ComponentPropertyRegistry.Components);
-
 		foreach (var holder in vm.AllElements().OfType<ParameterHolder>().ToList()) {
 			if (holder is IPlaceholder || holder.StandartParams is not { Count: > 0 }) continue;
 			var components = ActionScope.ComponentsOf(holder, vm);
@@ -42,7 +41,7 @@ public sealed class StandardParamComponentCheck : VmCheck {
 				if (components.Count > 0 && !components.Contains(component))
 					yield return Error(param ?? (VmElement)holder,
 						$"Standard parameter '{key}' names component '{component}', which the holder does not have.");
-				else if (knownComponents.Contains(component) && !ComponentPropertyRegistry.TryGet(key, out _))
+				else if (!ComponentPropertyRegistry.TryGet(key, out _))
 					yield return Warning(param ?? (VmElement)holder,
 						$"Standard parameter '{key}': component '{component}' declares no such property.");
 			}

@@ -169,6 +169,9 @@ public static class ComponentPropertyRegistry {
 			new("NpcControllerComponent", "IsCombatIgnored", "Is combat ignored", "bool", VmType.Boolean, "System.Boolean"),
 			new("NpcControllerComponent", "SayReplicsInIdle", "Say replics in idle", "bool", VmType.Boolean, "System.Boolean"),
 		],
+		["OutdoorCrowdComponent"] = [
+			new("OutdoorCrowdComponent", "Layout", "Layout", "OutdoorCrowdLayoutEnum", VmType.OutdoorCrowdLayout, "OutdoorCrowdLayout"),
+		],
 		["PlayerControllerComponent"] = [
 			new("PlayerControllerComponent", "IsDead", "Is dead", "bool", VmType.Boolean, "System.Boolean"),
 			new("PlayerControllerComponent", "IsImmortal", "Is immortal", "bool", VmType.Boolean, "System.Boolean"),
