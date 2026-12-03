@@ -13,10 +13,6 @@ public class AlphaXElementMindMapWriter : IAlphaXElementWriter<MindMap> {
 		var obj = new XElement("object");
 
 		obj.Add(
-			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
-			new XElement("LogicMapType", element.LogicMapType.Serialize()),
-			new XElement("Title", element.Title.Id),
-			new XElement("Parent", element.Parent.Id),
 			CreateDemoListElementAsLong("Nodes", element.Nodes.Select(n => n.Id)),
 			CreateDemoListElementAsLong("Links", element.Links.Select(l => l.Id))
 		);
@@ -25,6 +21,13 @@ public class AlphaXElementMindMapWriter : IAlphaXElementWriter<MindMap> {
 		if (element.TextObjects?.Any() == true) {
 			obj.Add(CreateDemoListElementAsLong("TextObjects", element.TextObjects.Select(t => t.Id)));
 		}
+
+		obj.Add(
+			new XElement("LogicMapType", element.LogicMapType.Serialize()),
+			new XElement("Title", element.Title.Id),
+			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
+			new XElement("Parent", element.Parent.Id)
+		);
 		
 		if (element.ParentFolder.HasValue) {
 			obj.Add(new XElement("ParentFolder", element.ParentFolder.Value));

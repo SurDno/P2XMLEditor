@@ -11,19 +11,19 @@ public class AlphaXElementParameterWriter : IAlphaXElementWriter<Parameter> {
 	public XElement ToXml(Parameter element, WriterSettings settings) {
 		var obj = new XElement("object");
 
-		obj.Add(CreateDemoStringElement("Name", element.Name));
-		if (element.DisplayName != null) obj.Add(new XElement("DisplayName", element.DisplayName));
+		obj.Add(new XElement("Name", element.Name ?? "")); // Alpha writes Name, ComponentName, DisplayName and Value even when empty
 		// The owner component by name, which is how the demo records it — the id form the release
 		// uses has no place here. Absent for a custom parameter, exactly as FindOwnerComponent
 		// answers null for one, matching the real files.
 		if (!settings.StripNames)
-			obj.Add(CreateDemoStringElement("ComponentName", element.FindOwnerComponent()?.Name));
+			obj.Add(new XElement("ComponentName", element.FindOwnerComponent()?.Name ?? ""));
+		obj.Add(new XElement("DisplayName", element.DisplayName ?? ""));
 
 		var styledType = element.Type;
 		if (element.Type.StartsWith("System"))
 			styledType += "%";
 		obj.Add(CreateDemoStringElement("Type", styledType));
-		obj.Add(CreateDemoStringElement("Value", element.SerializedValue));
+		obj.Add(new XElement("Value", element.SerializedValue ?? ""));
 		if (element.ConstantFlag != null) obj.Add(new XElement("Constant", element.ConstantFlag));
 
 		if (!settings.RemoveDefaultValueTypes || element.Implicit) obj.Add(CreateDemoBoolElement("Implicit", element.Implicit));

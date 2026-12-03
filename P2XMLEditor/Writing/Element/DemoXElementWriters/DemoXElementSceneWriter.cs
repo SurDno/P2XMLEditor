@@ -13,33 +13,32 @@ public class DemoXElementSceneWriter : IDemoXElementWriter<Scene> {
 	public XElement ToXml(Scene element, WriterSettings settings) {
 		var obj = CreateDemoBaseElement(element.Id);
 
-		if (element.Static.HasValue && (!settings.RemoveDefaultValueTypes || element.Static.Value)) obj.Add(CreateDemoBoolElement("Static", element.Static.Value));
-
-		obj.Add(CreateDemoListElementAsLong("FunctionalComponents", element.FunctionalComponents?.Select(c => c.Id) ?? []));
-		
-		if (element.EventGraph != null)
-			obj.Add(new XElement("EventGraph", element.EventGraph.Id));
-
-		obj.Add(CreateDemoDictAsLong("StandartParams", element.StandartParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
-		obj.Add(CreateDemoDictAsLong("CustomParams", element.CustomParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
-		
-		obj.Add(CreateDemoStringElement("GameTimeContext", element.GameTimeContext));
-		obj.Add(CreateDemoStringElement("Name", element.Name));
-		
-		if (element.Parent != null)
-			obj.Add(new XElement("Parent", element.Parent.Id));
-
-		obj.Add(CreateDemoScalarList("InheritanceInfo", element.InheritanceInfo));
-		obj.Add(CreateDemoListElementAsLong("Events", element.Events?.Select(e => e.Id) ?? []));
-		obj.Add(CreateDemoListElementAsLong("ChildObjects", element.ChildObjects?.Select(c => c.Id) ?? []));
-
 		obj.Add(
-			CreateDemoStringElement("WorldPositionGuid", element.WorldPositionGuid),
-			CreateDemoStringElement("EngineTemplateID", element.EngineTemplateId),
-			CreateDemoStringElement("EngineBaseTemplateID", element.EngineBaseTemplateId)
+			new XElement("WorldPositionGuid", element.WorldPositionGuid ?? ""),
+			new XElement("EngineTemplateID", element.EngineTemplateId ?? ""),
+			new XElement("EngineBaseTemplateID", element.EngineBaseTemplateId ?? "")
 		);
 
 		if (!settings.RemoveDefaultValueTypes || element.Instantiated) obj.Add(CreateDemoBoolElement("Instantiated", element.Instantiated));
+
+		if (element.Static.HasValue && (!settings.RemoveDefaultValueTypes || element.Static.Value)) obj.Add(CreateDemoBoolElement("Static", element.Static.Value));
+		obj.Add(CreateDemoScalarList("InheritanceInfo", element.InheritanceInfo));
+
+		obj.Add(CreateDemoListElementAsLong("FunctionalComponents", element.FunctionalComponents?.Select(c => c.Id) ?? []));
+
+		if (element.EventGraph != null)
+			obj.Add(new XElement("EventGraph", element.EventGraph.Id));
+
+		obj.Add(CreateDemoListElementAsLong("ChildObjects", element.ChildObjects?.Select(c => c.Id) ?? []));
+		obj.Add(CreateDemoListElementAsLong("Events", element.Events?.Select(e => e.Id) ?? []));
+		obj.Add(CreateDemoDictAsLong("CustomParams", element.CustomParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
+		obj.Add(CreateDemoDictAsLong("StandartParams", element.StandartParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
+
+		obj.Add(CreateDemoStringElement("GameTimeContext", element.GameTimeContext));
+		obj.Add(CreateDemoStringElement("Name", element.Name));
+
+		if (element.Parent != null)
+			obj.Add(new XElement("Parent", element.Parent.Id));
 
 		obj.Add(CreateGuidElement(element.Id));
 		return obj;

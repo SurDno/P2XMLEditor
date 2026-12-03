@@ -13,16 +13,6 @@ public class DemoXElementGameRootWriter : IDemoXElementWriter<GameRoot> {
 	public XElement ToXml(GameRoot element, WriterSettings settings) {
 		var obj = CreateDemoBaseElement(element.Id);
 
-		obj.Add(CreateDemoListElementAsLong("FunctionalComponents", element.FunctionalComponents.Select(c => c.Id)));
-		
-		if (element.EventGraph != null)
-			obj.Add(new XElement("EventGraph", element.EventGraph.Id));
-
-		obj.Add(CreateDemoDictAsLong("StandartParams", element.StandartParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
-		obj.Add(CreateDemoDictAsLong("CustomParams", element.CustomParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
-		obj.Add(CreateDemoStringElement("Name", element.Name));
-		obj.Add(CreateDemoListElementAsLong("Events", element.Events?.Select(e => e.Id) ?? []));
-		obj.Add(CreateDemoListElementAsLong("ChildObjects", element.ChildObjects?.Select(c => c.Id) ?? []));
 		obj.Add(CreateDemoListElementAsLong("Samples", element.Samples?.Select(s => s.Id) ?? []));
 		obj.Add(CreateDemoListElementAsLong("LogicMaps", element.LogicMaps?.Select(l => l.Id) ?? []));
 		obj.Add(CreateDemoListElementAsLong("GameModes", element.GameModes?.Select(g => g.Id) ?? []));
@@ -52,6 +42,17 @@ public class DemoXElementGameRootWriter : IDemoXElementWriter<GameRoot> {
 		}
 
 		obj.Add(CreateDemoListElement("HierarchyEngineGuidsTable", element.HierarchyEngineGuidsTable ?? []));
+
+		obj.Add(CreateDemoListElementAsLong("FunctionalComponents", element.FunctionalComponents.Select(c => c.Id)));
+
+		if (element.EventGraph != null)
+			obj.Add(new XElement("EventGraph", element.EventGraph.Id));
+
+		obj.Add(CreateDemoListElementAsLong("ChildObjects", element.ChildObjects?.Select(c => c.Id) ?? []));
+		obj.Add(CreateDemoListElementAsLong("Events", element.Events?.Select(e => e.Id) ?? []));
+		obj.Add(CreateDemoDictAsLong("CustomParams", element.CustomParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
+		obj.Add(CreateDemoDictAsLong("StandartParams", element.StandartParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
+		obj.Add(CreateDemoStringElement("Name", element.Name));
 
 		if (!settings.RemoveDefaultValueTypes || element.WorldObjectSaveOptimizeMode) obj.Add(CreateDemoBoolElement("WorldObjectSaveOptimizeMode", element.WorldObjectSaveOptimizeMode));
 

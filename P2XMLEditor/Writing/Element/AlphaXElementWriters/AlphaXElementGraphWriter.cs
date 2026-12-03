@@ -15,6 +15,8 @@ public class AlphaXElementGraphWriter : IAlphaXElementWriter<Graph> {
 
 		obj.Add(CreateDemoListElementAsLong("States", element.States.Select(s => s.Id)));
 		obj.Add(CreateDemoListElementAsLong("EventLinks", element.EventLinks.Select(l => l.Id)));
+		if (element.SubstituteGraph != null)
+			obj.Add(new XElement("SubstituteGraph", element.SubstituteGraph.Value.Id));
 		
 		obj.Add(new XElement("GraphType", element.GraphType));
 		if (element.InputParamsInfoText != null) obj.Add(new XElement("InputParamsInfo", element.InputParamsInfoText));
@@ -52,9 +54,6 @@ public class AlphaXElementGraphWriter : IAlphaXElementWriter<Graph> {
 			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
 			new XElement("Parent", element.Parent.Id)
 		);
-
-		if (element.SubstituteGraph != null)
-			obj.Add(new XElement("SubstituteGraph", element.SubstituteGraph.Value.Id));
 
 		if (element.ParentFolder != null) obj.Add(new XElement("ParentFolder", element.ParentFolder));
 		obj.Add(CreateGuidElement(element.Id));

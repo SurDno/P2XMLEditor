@@ -22,9 +22,9 @@ public class AlphaXElementFunctionalComponentWriter : IAlphaXElementWriter<Funct
 		if (element.ObjectType != null) obj.Add(new XElement("ObjectType", element.ObjectType));
 		if (element.EngineData != null) obj.Add(new XElement("EngineData", element.EngineData));
 
-		// Corpus order puts LoadPriority before UsingConditions.List/Name/Parent.
-		if (element.LoadPriority != 0)
-			obj.Add(new XElement("LoadPriority", element.LoadPriority));
+		// Corpus order puts LoadPriority before UsingConditions.List/Name/Parent. Always present —
+		// the loader requires it, so dropping a 0 broke the reload.
+		obj.Add(new XElement("LoadPriority", element.LoadPriority));
 
 		if (element.UsingConditions != null)
 			obj.Add(new XElement("UsingConditions" + ".List",

@@ -14,8 +14,13 @@ public class AlphaXElementActionWriter : IAlphaXElementWriter<Action> {
 		obj.Add(
 			new XElement("ActionType", element.ActionType.Serialize()),
 			new XElement("MathOperationType", element.MathOperationType.Serialize()),
-			CreateDemoStringElement("TargetFuncName", element.TargetFuncName)
+			// Alpha writes TargetFuncName, TargetParamName and Name on every action, empty when unset.
+			new XElement("TargetObjUniName", element.TargetObject),
+			new XElement("TargetFuncName", element.TargetFuncName ?? ""),
+			new XElement("TargetParamName", element.TargetParam)
 		);
+
+		obj.Add(CreateDemoListElement("SourceParamNames", element.GetParamStrings()));
 
 		if (element.SourceExpression != null)
 			obj.Add(new XElement("SourceExpression", element.SourceExpression.Id));
@@ -24,14 +29,7 @@ public class AlphaXElementActionWriter : IAlphaXElementWriter<Action> {
 			obj.Add(new XElement("SourceConst", element.SourceConst));
 
 		obj.Add(
-			new XElement("TargetObjUniName", element.TargetObject),
-			new XElement("TargetParamName", element.TargetParam)
-		);
-
-
-		obj.Add(CreateDemoListElement("SourceParamNames", element.GetParamStrings()));
-		obj.Add(
-			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
+			settings.StripNames ? null : new XElement("Name", element.Name ?? ""),
 			new XElement("LocalContext", element.LocalContext.Id),
 			new XElement("OrderIndex", element.OrderIndex)
 		);

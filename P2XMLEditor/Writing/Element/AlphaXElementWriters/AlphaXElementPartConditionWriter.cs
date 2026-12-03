@@ -12,7 +12,7 @@ public class AlphaXElementPartConditionWriter : IAlphaXElementWriter<PartConditi
 		var obj = new XElement("object");
 
 		obj.Add(
-			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
+			settings.StripNames ? null : new XElement("Name", element.Name ?? ""),
 			new XElement("ConditionType", element.ConditionType)
 		);
 
