@@ -19,7 +19,8 @@ namespace P2XMLEditor.Validation.Checks;
 /// list; otherwise Start/End are either "const_N" or read as CommonVariables, so a bare literal
 /// there resolves to nothing.</item>
 /// <item>Loop variables (local_&lt;lineId&gt;_Loop_Index / _Loop_List_..._Element) only exist while
-/// that loop line runs, so a reference inside a line must name that line or an enclosing loop line.</item>
+/// that loop line runs, so a reference inside a line (including the action's SourceExpression tree)
+/// must name that line or an enclosing loop line; an expression outside actions sees none.</item>
 /// </list>
 /// </summary>
 public sealed class LoopActionLineCheck : VmCheck {
@@ -80,6 +81,42 @@ public sealed class LoopActionLineCheck : VmCheck {
 					yield return Error(action,
 						$"Action '{action.Name}' in line '{owner.Name}' uses a loop variable of line {bad}, " +
 						"which is not this line or an enclosing loop line; the variable does not exist there.");
+		}
+
+		// Expressions: a SourceExpression tree evaluates in its action's context, so loop variables
+		// of the action's line and enclosing loops are visible there. Any other expression (event,
+		// branch, reply, mind-map conditions) runs outside every loop line, where none exist.
+		var reached = new HashSet<Expression>();
+		foreach (var (action, owner) in ownerOf) {
+			if (action.SourceExpression is not { } root) continue;
+			var scope = EnclosingLoops(owner, parentOf);
+			foreach (var expr in ExpressionTree(root)) {
+				reached.Add(expr);
+				if (expr.TargetObject.Loop is { } lp && BadLoopRef(lp.ActionLine, true, scope) is { } bad)
+					yield return Error(expr,
+						$"Expression in action '{action.Name}' (line '{owner.Name}') uses a loop variable of line {bad}, " +
+						"which is not that line or an enclosing loop line; the variable does not exist there.");
+			}
+		}
+		var none = new HashSet<ActionLine>();
+		foreach (var expr in vm.GetElementsByType<Expression>()) {
+			if (expr is IPlaceholder || reached.Contains(expr)) continue;
+			if (expr.TargetObject.Loop is { } lp && BadLoopRef(lp.ActionLine, true, none) is { } bad)
+				yield return Error(expr,
+					$"Expression uses a loop variable of line {bad} but is not evaluated inside an action of that loop; " +
+					"the variable does not exist there.");
+		}
+	}
+
+	private static IEnumerable<Expression> ExpressionTree(Expression root) {
+		var seen = new HashSet<Expression>();
+		var stack = new Stack<Expression>();
+		stack.Push(root);
+		while (stack.Count > 0) {
+			var e = stack.Pop();
+			if (e is IPlaceholder || !seen.Add(e)) continue;
+			yield return e;
+			foreach (var c in e.FormulaChilds ?? []) stack.Push(c);
 		}
 	}
 
