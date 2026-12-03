@@ -873,6 +873,7 @@ public class VirtualMachineReader {
 		var dir = Path.Combine(_vmPath, "Localizations");
 		if (!Directory.Exists(dir))
 			return;
+		_vm.HasLocalizationsFolder = true;
 
 		foreach (var file in Directory.GetFiles(dir, "*.txt")) {
 			var lang = Path.GetFileNameWithoutExtension(file);

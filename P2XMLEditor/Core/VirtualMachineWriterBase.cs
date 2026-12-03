@@ -85,6 +85,23 @@ public abstract class VirtualMachineWriterBase(string vmPath, VirtualMachine vir
 	/// <summary>Saves language localization data. Override for Demo (inline) or Release (external files).</summary>
 	protected abstract void SaveLocalizations(WriterSettings settings);
 
+	/// <summary>
+	/// Writes Localizations/&lt;lang&gt;.txt for every language: UTF-8 with BOM, one
+	/// "&lt;id&gt; &lt;text&gt;" line per string in the given order, each terminated by <paramref name="newLine"/>.
+	/// </summary>
+	protected void WriteLocalizationsFolder(IEnumerable<GameString> strings, string newLine) {
+		var locPath = Path.Combine(VmPath, "Localizations");
+		Directory.CreateDirectory(locPath);
+
+		var list = strings.ToList();
+		foreach (var lang in Vm.Languages) {
+			using var writer = new StreamWriter(Path.Combine(locPath, $"{lang}.txt"), false, new UTF8Encoding(true));
+			writer.NewLine = newLine;
+			foreach (var gs in list)
+				writer.WriteLine($"{gs.Id} {gs.GetText(lang)}");
+		}
+	}
+
 	/// <summary>Ensures the directory for a given file path exists.</summary>
 	protected static void EnsureDirectory(string filePath) {
 		var dir = Path.GetDirectoryName(filePath);

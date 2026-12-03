@@ -88,13 +88,6 @@ public class ReleaseVirtualMachineWriter(string vmPath, VirtualMachine virtualMa
 	}
 
 	protected override void SaveLocalizations(WriterSettings settings) {
-		var locPath = Path.Combine(VmPath, "Localizations");
-		Directory.CreateDirectory(locPath);
-
-		foreach (var lang in Vm.Languages) {
-			using var writer = new StreamWriter(Path.Combine(locPath, $"{lang}.txt"), false, new UTF8Encoding(true));
-			foreach (var gs in Vm.GetElementsByType<GameString>().OrderBy(g => g.Id))
-				writer.WriteLine($"{gs.Id} {gs.GetText(lang)}");
-		}
+		WriteLocalizationsFolder(Vm.GetElementsByType<GameString>().OrderBy(g => g.Id), Environment.NewLine);
 	}
 }
