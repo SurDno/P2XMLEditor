@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using P2XMLEditor.Logging;
@@ -27,7 +28,13 @@ public class AlphaXElementFunctionalComponentLoader : IParser<RawFunctionalCompo
 				Main = element.Element("Main")?.Let(ParseBool) ?? false,
 				Name = element.Element("Name")!.Value,
 				ParentId = ulong.Parse(element.Element("Parent")!.Value),
-				LoadPriority = long.Parse(element.Element("LoadPriority")!.Value)
+				LoadPriority = long.Parse(element.Element("LoadPriority")!.Value),
+				Required = element.Element("Required")?.Value,
+				Enabled = element.Element("Enabled")?.Value,
+				ObjectType = element.Element("ObjectType")?.Value,
+				EngineData = element.Element("EngineData")?.Value,
+				UsingConditions = element.Element("UsingConditions.List") is { } uc ?
+					string.Concat(uc.Nodes().Select(n => n.ToString(SaveOptions.DisableFormatting))) : null
 			};
 
 			raws.Add(raw);
