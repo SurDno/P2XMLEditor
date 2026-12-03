@@ -8,6 +8,12 @@ namespace P2XMLEditor.GameData.VirtualMachineElements.Helper;
 /// <summary>
 /// Whether a value of one declared type may fill a slot of another.
 ///
+/// The engine's rule is ported as <see cref="IsTypesCompatibleEngine"/>. Accepts agrees with
+/// it on numbers (no float into an integer slot) and deliberately differs by being looser:
+/// Unknown and null pass on either side (the engine refuses a null value type), cross-base
+/// matches within the object, Sample and Blueprint families pass (the engine requires equal
+/// base types and matching special types), and functional narrowing is ignored.
+///
 /// This is what stops the editor offering an object reference for a System.Boolean. It is
 /// deliberately a little looser than exact equality, because the data is: the Sample family
 /// (ISampleRef, IModel, ILipSyncObject, …) is one runtime type behind several declarations,
@@ -26,7 +32,9 @@ public static class VmTypeCompatibility {
 		if (expected.BaseType == declared.BaseType)
 			return expected.BaseType != VmType.List || ElementTypesAgree(expected, declared);
 
-		if (Numeric.Contains(expected.BaseType) && Numeric.Contains(declared.BaseType)) return true;
+		// Engine VMTypeUtility.cs:33-34: a float never fills an integer slot; integers fill either.
+		if (Numeric.Contains(expected.BaseType) && Numeric.Contains(declared.BaseType))
+			return expected.BaseType == VmType.Single || declared.BaseType != VmType.Single;
 		if (Blueprint.Contains(expected.BaseType) && Blueprint.Contains(declared.BaseType)) return true;
 		if (IsObjectFamily(expected) && IsObjectFamily(declared) &&
 			(IsGenericObjectRef(expected) || IsGenericObjectRef(declared)))
@@ -38,6 +46,83 @@ public static class VmTypeCompatibility {
 		var declaredSystem = VmTypeHelper.GetSystemType(declared.BaseType);
 		return expectedSystem != null && expectedSystem == declaredSystem;
 	}
+
+	/// <summary>
+	/// Port of the engine's single compatibility rule, VMTypeUtility.IsTypesCompatible
+	/// (VirtualMachine.Common/PLVirtualMachine/Common/EngineAPI/VMTypeUtility.cs:20-63), onto
+	/// VmTypeInfo. <paramref name="expected"/> is the engine's firstType (the slot),
+	/// <paramref name="declared"/> its secondType (the value). <paramref name="isWeak"/> is the
+	/// mode CommonVariable.cs:264 uses for the literal "none".
+	///
+	/// Where our model is coarser than the engine's VMType the port is approximate, noted inline:
+	/// functional dependencies (EngineAPIManager.GetDependedFunctional) and blueprint ancestry
+	/// are not modelled, and VmTypes that are really "base%special" are split back apart.
+	/// </summary>
+	public static bool IsTypesCompatibleEngine(VmTypeInfo? expected, VmTypeInfo? declared, bool isWeak = false) {
+		// :24-29
+		if (expected == null) return true;
+		if (declared == null) return false;
+		// :31 - Unknown stands in for typeof(object).
+		if (expected.BaseType == VmType.Unknown || declared.BaseType == VmType.Unknown) return true;
+		// :33-34
+		if (Numeric.Contains(expected.BaseType) && Numeric.Contains(declared.BaseType))
+			return expected.BaseType == VmType.Single || declared.BaseType != VmType.Single;
+		// :35-36 - each enum is its own VmType, so name equality is base equality.
+		if (EnumTypeOf(expected) != null && EnumTypeOf(declared) != null)
+			return expected.BaseType == declared.BaseType;
+		var (expectedBase, expectedSpecial) = EngineBase(expected.BaseType);
+		var (declaredBase, declaredSpecial) = EngineBase(declared.BaseType);
+		// :37 with :62 - different base types never match.
+		if (expectedBase != declaredBase) return false;
+		// :39-40
+		if (!IsEngineRef(expectedBase) && expectedBase != VmType.List || isWeak) return true;
+		// :41-42 - the engine's GetListElementType never returns null (VMType.cs:137-140 falls
+		// back to object), so a missing element type here behaves as Unknown.
+		if (expectedBase == VmType.List)
+			return IsTypesCompatibleEngine(expected.UnderlyingType ?? VmTypeInfo.Unknown,
+				declared.UnderlyingType ?? VmTypeInfo.Unknown);
+		// :43-46 - a special type is either a fixed suffix of the VmType or a functional mask
+		// (plus ObjBlueprint for a blueprint-special IObjRef).
+		var expectedFunctional = expected.RequiredComponents.Mask & ~VmComponent.Common;
+		var declaredFunctional = declared.RequiredComponents.Mask & ~VmComponent.Common;
+		var expectedPlain = expectedSpecial == "" && expectedFunctional == VmComponent.None &&
+			expected.ObjBlueprint == null;
+		var declaredPlain = declaredSpecial == "" && declaredFunctional == VmComponent.None &&
+			declared.ObjBlueprint == null;
+		if (expectedPlain) return true;
+		if (expectedBase is VmType.GameObject or VmType.BlueprintRef or VmType.Sample && declaredPlain) return true;
+		if (expectedSpecial != declaredSpecial) return false;
+		if (expectedFunctional == declaredFunctional && ReferenceEquals(expected.ObjBlueprint, declared.ObjBlueprint))
+			return true;
+		// :47-49 not modelled (no functional dependency table).
+		// :50-55 - functional special; CompareFunctionalList :65-74 without depended functionals.
+		// Blueprint ancestry (:54) is approximated by the functional comparison alone.
+		if (expectedFunctional != VmComponent.None) {
+			if (expected.ObjBlueprint != null && declared.ObjBlueprint == null) return false;
+			return (expectedFunctional & ~declaredFunctional) == VmComponent.None;
+		}
+		return false;
+	}
+
+	/// <summary>VmTypes that the engine spells "base%special", split back into the two.</summary>
+	private static (VmType Base, string Special) EngineBase(VmType type) => type switch {
+		VmType.Talking => (VmType.State, "TalkingGraph"),
+		VmType.SampleRefModel => (VmType.Sample, "IModel"),
+		VmType.SampleRefLipSync => (VmType.Sample, "ILipSyncObject"),
+		VmType.SampleRefSnapshot => (VmType.Sample, "ISnapshot"),
+		VmType.SampleRefBlueprint => (VmType.Sample, "IBlueprintObject"),
+		VmType.BlueprintRefStorable => (VmType.BlueprintRef, "cf_Storable"),
+		_ => (type, "")
+	};
+
+	/// <summary>
+	/// Types implementing the engine's IRef (IObjRef, IStateRef, ISampleRef, IBlueprintRef,
+	/// ITextRef, IGameModeRef, ILogicMapRef). ISceneRef/ICharacterRef/IQuestRef/IBranchRef are
+	/// not in the engine source; they are treated as references too.
+	/// </summary>
+	private static bool IsEngineRef(VmType type) => type is VmType.GameObject or VmType.State or VmType.Sample
+		or VmType.BlueprintRef or VmType.GameString or VmType.GameMode or VmType.MindMap or VmType.Scene
+		or VmType.Quest or VmType.Character or VmType.Branch;
 
 	/// <summary>
 	/// One world object under several declarations: IObjRef, IEntity, and the narrower
