@@ -136,6 +136,28 @@ public class GraphsBrowser : SplitContainer {
 		Descend(graph);
 	}
 
+	/// <summary>
+	/// Opens the graph or talking containing <paramref name="element"/> (a state, branch, speech,
+	/// talking or link) and selects it. Returns false when the element is not graph-placed.
+	/// </summary>
+	public bool Reveal(VmElement element) {
+		VmElement? container = element switch {
+			State s => s.Parent,
+			Talking t => t.Parent,
+			Branch b => b.Parent.Element,
+			Speech sp => sp.Parent,
+			GraphLink l => l.Parent.Element,
+			_ => null
+		};
+		if (container == null) return false;
+		_trail.Clear();
+		if (container is Talking talking && talking.Parent != null) _trail.Add(talking.Parent);
+		Descend(container);
+		if (element is GraphLink link) _canvas.SelectElement(null, link);
+		else _canvas.SelectElement(element, null);
+		return true;
+	}
+
 	private void Activate(VmElement node) {
 		if (node is Graph proxy && proxy.SubstituteGraph != null) {
 			Descend(proxy.SubstituteGraph.Value.Element);

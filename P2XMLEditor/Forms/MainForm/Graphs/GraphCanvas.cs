@@ -103,6 +103,9 @@ public sealed class GraphCanvas : UserControl {
 	public GraphLink? SelectedLink => _selectedLink;
 	public VmElement Container => _container;
 
+	/// <summary>Selects a node or a link on the displayed container, as a click would.</summary>
+	public void SelectElement(VmElement? node, GraphLink? link) => Select(node, link);
+
 	/// <summary>Shows a graph or a talking, replacing whatever was on screen.</summary>
 	public void Display(VmElement container) {
 		_container = container;
