@@ -102,6 +102,43 @@ public abstract class VirtualMachineWriterBase(string vmPath, VirtualMachine vir
 		}
 	}
 
+	/// <summary>
+	/// Rewrites Localizations/ preserving each loaded file's layout: original line order, lines whose
+	/// id is not a GameString of this VM kept verbatim, GameString lines re-read from the GameString
+	/// (dropped if it was removed), and GameStrings created after loading appended in
+	/// <paramref name="strings"/> order. An untouched VM reproduces every file byte-for-byte.
+	/// Languages with no loaded file get a fresh file of every GameString.
+	/// </summary>
+	protected void WriteLocalizationsFolderPreservingLayout(IEnumerable<GameString> strings, string newLine) {
+		var locPath = Path.Combine(VmPath, "Localizations");
+		Directory.CreateDirectory(locPath);
+
+		var list = strings.ToList();
+		var byId = list.ToDictionary(gs => gs.Id);
+		var langs = Vm.LocalizationFileLines.Keys.Concat(Vm.Languages).Distinct().ToList();
+		foreach (var lang in langs) {
+			using var writer = new StreamWriter(Path.Combine(locPath, $"{lang}.txt"), false, new UTF8Encoding(true));
+			writer.NewLine = newLine;
+			if (!Vm.LocalizationFileLines.TryGetValue(lang, out var lines)) {
+				foreach (var gs in list)
+					writer.WriteLine($"{gs.Id} {gs.GetText(lang)}");
+				continue;
+			}
+			var written = new HashSet<ulong>();
+			foreach (var line in lines) {
+				if (line.Verbatim != null) {
+					writer.WriteLine(line.Verbatim);
+				} else if (byId.TryGetValue(line.Id, out var gs)) {
+					writer.WriteLine($"{gs.Id} {gs.GetText(lang)}");
+					written.Add(gs.Id);
+				}
+			}
+			foreach (var gs in list)
+				if (!written.Contains(gs.Id) && !Vm.LocalizationLoadedIds.Contains(gs.Id))
+					writer.WriteLine($"{gs.Id} {gs.GetText(lang)}");
+		}
+	}
+
 	/// <summary>Ensures the directory for a given file path exists.</summary>
 	protected static void EnsureDirectory(string filePath) {
 		var dir = Path.GetDirectoryName(filePath);
