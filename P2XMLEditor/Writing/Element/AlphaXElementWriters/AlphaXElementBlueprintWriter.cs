@@ -27,7 +27,7 @@ public class AlphaXElementBlueprintWriter : IAlphaXElementWriter<Blueprint> {
 			obj.Add(new XElement("GameTextObjects.List",
 				XElement.Parse("<r>" + element.GameTextObjects + "</r>").Nodes()));
 		
-		obj.Add(CreateDemoStringElement("GameTimeContext", element.GameTimeContext));
+		obj.Add(CreateDemoVerbatimElement("GameTimeContext", element.GameTimeContext));
 		obj.Add(CreateDemoStringElement("Name", element.Name));
 		
 		if (element.Parent != null)

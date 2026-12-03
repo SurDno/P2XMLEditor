@@ -27,7 +27,7 @@ public class DemoXElementGeomWriter : IDemoXElementWriter<Geom> {
 			obj.Add(new XElement("GameTextObjects.List",
 				XElement.Parse("<r>" + element.GameTextObjects + "</r>").Nodes()));
 		
-		obj.Add(CreateDemoStringElement("GameTimeContext", element.GameTimeContext));
+		obj.Add(CreateDemoVerbatimElement("GameTimeContext", element.GameTimeContext));
 		obj.Add(CreateDemoStringElement("Name", element.Name));
 		
 		if (element.Parent != null)
@@ -39,9 +39,9 @@ public class DemoXElementGeomWriter : IDemoXElementWriter<Geom> {
 		obj.Add(CreateDemoListElementAsLong("ChildObjects", element.ChildObjects?.Select(c => c.Id) ?? []));
 
 		obj.Add(
-			CreateDemoStringElement("WorldPositionGuid", element.WorldPositionGuid),
-			CreateDemoStringElement("EngineTemplateID", element.EngineTemplateId),
-			CreateDemoStringElement("EngineBaseTemplateID", element.EngineBaseTemplateId)
+			CreateDemoVerbatimElement("WorldPositionGuid", element.WorldPositionGuid),
+			CreateDemoVerbatimElement("EngineTemplateID", element.EngineTemplateId),
+			CreateDemoVerbatimElement("EngineBaseTemplateID", element.EngineBaseTemplateId)
 		);
 		if (element.EngineBaseTemplatePath != null) obj.Add(new XElement("EngineBaseTemplatePath", element.EngineBaseTemplatePath));
 		if (element.EngineChildsData != null) obj.Add(new XElement("EngineChildsData", element.EngineChildsData));

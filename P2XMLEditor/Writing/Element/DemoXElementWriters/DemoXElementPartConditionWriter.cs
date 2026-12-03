@@ -12,7 +12,7 @@ public class DemoXElementPartConditionWriter : IDemoXElementWriter<PartCondition
 		var obj = CreateDemoBaseElement(element.Id);
 
 		obj.Add(
-			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
+			settings.StripNames ? null : CreateDemoVerbatimElement("Name", element.Name),
 			new XElement("ConditionType", element.ConditionType)
 		);
 

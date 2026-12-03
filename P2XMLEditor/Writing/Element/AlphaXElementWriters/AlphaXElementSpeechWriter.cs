@@ -13,7 +13,7 @@ public class AlphaXElementSpeechWriter : IAlphaXElementWriter<Speech> {
 	public XElement ToXml(Speech element, WriterSettings settings) {
 		var obj = new XElement("object");
 
-		if (element.GraphPlacement != null) obj.Add(new XElement("GraphPlacement", element.GraphPlacement));
+		obj.Add(CreateDemoVerbatimElement("GraphPlacement", element.GraphPlacement));
 
 		obj.Add(CreateDemoListElementAsLong("Replyes", element.Replies.Select(r => r.Id)));
 		obj.Add(new XElement("Text", element.Text.Id));

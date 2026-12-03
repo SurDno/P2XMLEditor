@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Xml.Linq;
 using P2XMLEditor.Data;
@@ -33,7 +34,7 @@ public class ReleaseXElementMindMapNodeWriter : IReleaseXElementWriter<MindMapNo
 
 	private static string FormatPos(float value) {
 		const float posStep = 0.0025f;
-		var str = (MathF.Round(value / posStep) * posStep).ToString("0.#####");
+		var str = (MathF.Round(value / posStep) * posStep).ToString("0.#####", CultureInfo.InvariantCulture);
 		return str.Contains('.') ? str.TrimEnd('0').TrimEnd('.') : str;
 	}
 }
