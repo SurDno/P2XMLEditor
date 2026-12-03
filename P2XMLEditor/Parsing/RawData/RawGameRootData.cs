@@ -10,7 +10,7 @@ public struct RawGameRootData {
 	public ulong[] GameModeIds;
 	public Dictionary<string, string> BaseToEngineGuidsTable;
 	public Dictionary<ulong, Dictionary<ChildContainerType, ulong[]>> HierarchyScenesStructure;
-	public string[] HierarchyEngineGuidsTable;
+	public string[]? HierarchyEngineGuidsTable; // null when absent (Demo/Alpha)
 	public bool WorldObjectSaveOptimizeMode;
 	public ulong[] FunctionalComponentIds;
 	public ulong? EventGraphId;

@@ -14,7 +14,7 @@ public class AlphaXElementQuestWriter : IAlphaXElementWriter<Quest> {
 		var obj = new XElement("object");
 
 		if (element.Static.HasValue && (!settings.RemoveDefaultValueTypes || element.Static.Value)) obj.Add(CreateDemoBoolElement("Static", element.Static.Value));
-		if (element.BlueprintCategory != null) obj.Add(new XElement("BlueprintCategory", element.BlueprintCategory));
+		obj.Add(CreateDemoVerbatimElement("BlueprintCategory", element.BlueprintCategory));
 
 		obj.Add(CreateDemoListElementAsLong("FunctionalComponents", element.FunctionalComponents?.Select(c => c.Id) ?? []));
 		
@@ -32,7 +32,8 @@ public class AlphaXElementQuestWriter : IAlphaXElementWriter<Quest> {
 		
 		if (element.Parent != null)
 			obj.Add(new XElement("Parent", element.Parent.Id));
-		if (element.ParentFolder != null) obj.Add(new XElement("ParentFolder", element.ParentFolder));
+		obj.Add(CreateDemoVerbatimElement("ParentFolder", element.ParentFolder));
+		obj.Add(CreateDemoVerbatimElement("TimeLinePosition", element.TimeLinePosition));
 
 		obj.Add(CreateDemoScalarList("InheritanceInfo", element.InheritanceInfo));
 		obj.Add(CreateDemoListElementAsLong("Events", element.Events?.Select(e => e.Id) ?? []));

@@ -18,6 +18,7 @@ public struct RawQuestData {
 	public string? BlueprintCategory;
 	public string? GameTextObjects; // inner XML of GameTextObjects.List; "" when present but empty
 	public string? ParentFolder;
+	public string? TimeLinePosition;
 
 	public override int GetHashCode() => Id.GetHashCode();
 }

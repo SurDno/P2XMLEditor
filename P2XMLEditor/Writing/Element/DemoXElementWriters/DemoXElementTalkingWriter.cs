@@ -12,13 +12,13 @@ public class DemoXElementTalkingWriter : IDemoXElementWriter<Talking> {
 	public XElement ToXml(Talking element, WriterSettings settings) {
 		var obj = CreateDemoBaseElement(element.Id);
 
-		if (element.SpeechIndexMax != null) obj.Add(new XElement("SpeechIndexMax", element.SpeechIndexMax));
+		obj.Add(CreateDemoVerbatimElement("SpeechIndexMax", element.SpeechIndexMax));
 		obj.Add(
 			CreateDemoListElementAsLong("States", element.States.Select(s => s.Id)),
 			CreateDemoListElementAsLong("EventLinks", element.EventLinks.Select(l => l.Id)),
 			new XElement("GraphType", "GRAPH_TYPE_TALKING")
 		);
-		if (element.InputParamsInfo != null) obj.Add(new XElement("InputParamsInfo", element.InputParamsInfo));
+		obj.Add(CreateDemoVerbatimElement("InputParamsInfo", element.InputParamsInfo));
 		if (element.NotifyUsersInfo != null) obj.Add(CreateDemoListElement("NotifyUsersInfo", element.NotifyUsersInfo));
 		obj.Add(CreateDemoListElementAsLong("EntryPoints", element.EntryPoints.Select(e => e.Id)));
 

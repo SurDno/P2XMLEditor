@@ -65,7 +65,8 @@ public class DemoXElementGameRootLoader : IParser<RawGameRootData> {
 					AlphaXElementParsers.AlphaXElementGameRootLoader.ParseBaseToEngineGuids(element) :
 					ParseDemoDict(element, "BaseToEngineGuidsTable"),
 				HierarchyScenesStructure = scenesStructure,
-				HierarchyEngineGuidsTable = ParseDemoList(element, "HierarchyEngineGuidsTable").ToArray(),
+				HierarchyEngineGuidsTable = element.Element("HierarchyEngineGuidsTable.List") != null
+					? ParseDemoList(element, "HierarchyEngineGuidsTable").ToArray() : null,
 				WorldObjectSaveOptimizeMode = element.Element("WorldObjectSaveOptimizeMode")?.Let(ParseBool) ?? false,
 				CustomTypeIds = element.Element("CustomTypes.List") != null ? ParseDemoList(element, "CustomTypes").ToArray() : null,
 				SaveToXMLTime = element.Element("SaveToXMLTime")?.Value,

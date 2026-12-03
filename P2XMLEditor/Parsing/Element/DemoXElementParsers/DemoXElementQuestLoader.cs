@@ -37,6 +37,7 @@ public class DemoXElementQuestLoader : IParser<RawQuestData> {
 				GameTextObjects = element.Element("GameTextObjects.List") is { } gto ?
 					string.Concat(gto.Nodes().Select(n => n.ToString(SaveOptions.DisableFormatting))) : null,
 				ParentFolder = element.Element("ParentFolder")?.Value,
+				TimeLinePosition = element.Element("TimeLinePosition")?.Value,
 				InheritanceInfo = ParseDemoScalarList(element, "InheritanceInfo"),
 				EventIds = ParseDemoListAsUlong(element, "Events").ToArray(),
 				ChildObjectIds = ParseDemoListAsUlong(element, "ChildObjects").ToArray(),
