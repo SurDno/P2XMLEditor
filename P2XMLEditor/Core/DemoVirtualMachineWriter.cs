@@ -110,6 +110,11 @@ public class DemoVirtualMachineWriter(string vmPath, VirtualMachine virtualMachi
 	/// carries comments (the intros ship none).
 	/// </summary>
 	protected override void SaveExtras(WriterSettings settings) {
+		if (Vm.DemoVersion != null) {
+			Directory.CreateDirectory(VmPath);
+			Vm.DemoVersion.Write(Path.Combine(VmPath, DemoVersionInfo.FileName));
+		}
+
 		var comments = Vm.GetElementsByType<UserComment>().OrderBy(c => c.Id).ToList();
 		if (comments.Count == 0) return;
 
