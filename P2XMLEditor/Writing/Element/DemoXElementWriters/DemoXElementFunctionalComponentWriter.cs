@@ -16,9 +16,9 @@ public class DemoXElementFunctionalComponentWriter : IDemoXElementWriter<Functio
 		// the writer dropped them, so a component came back with none across a save.
 		obj.Add(CreateDemoListElementAsLong("Events", element.Events?.Select(e => e.Id) ?? []));
 
-		obj.Add(CreateDemoVerbatimElement("Required", element.Required));
+		obj.Add(CreateDemoVerbatimElement("Required", element.Required ?? "True"));
 		if (!settings.RemoveDefaultValueTypes || element.Main) obj.Add(CreateDemoBoolElement("Main", element.Main));
-		obj.Add(CreateDemoVerbatimElement("Enabled", element.Enabled));
+		obj.Add(CreateDemoVerbatimElement("Enabled", element.Enabled ?? "True"));
 		obj.Add(CreateDemoVerbatimElement("ObjectType", element.ObjectType));
 		obj.Add(CreateDemoVerbatimElement("EngineData", element.EngineData));
 
@@ -26,9 +26,8 @@ public class DemoXElementFunctionalComponentWriter : IDemoXElementWriter<Functio
 		if (element.LoadPriority != 0)
 			obj.Add(new XElement("LoadPriority", element.LoadPriority));
 
-		if (element.UsingConditions != null)
-			obj.Add(new XElement("UsingConditions" + ".List",
-				XElement.Parse("<r>" + element.UsingConditions + "</r>").Nodes()));
+		obj.Add(new XElement("UsingConditions" + ".List",
+			XElement.Parse("<r>" + (element.UsingConditions ?? "") + "</r>").Nodes()));
 
 		obj.Add(
 			CreateDemoStringElement("Name", element.Name),

@@ -22,14 +22,15 @@ public class AlphaXElementEventWriter : IAlphaXElementWriter<Event> {
 		// wrote "Manual" — the release format's name — so it round-tripped through neither reader.
 		if (!settings.RemoveDefaultValueTypes || !element.Manual) obj.Add(CreateDemoBoolElement("Procedural", element.Manual));
 
-		obj.Add(CreateDemoVerbatimElement("EventType", element.EventType));
+		// Every demo/alpha event carries EventType; MANUAL exactly when the event has a Condition.
+		obj.Add(CreateDemoVerbatimElement("EventType", element.EventType ?? (element.Condition != null ? "EVENT_TYPE_MANUAL" : "EVENT_TYPE_STANDART")));
 		obj.Add(new XElement("EventRaisingType", element.EventRaisingType.Serialize()));
 
 		if (!settings.RemoveDefaultValueTypes || !element.ChangeTo) obj.Add(CreateDemoBoolElement("ChangeTo", element.ChangeTo));
 
 		if (!settings.RemoveDefaultValueTypes || !element.Repeated) obj.Add(CreateDemoBoolElement("Repeated", element.Repeated));
 
-		obj.Add(CreateDemoVerbatimElement("Enabled", element.Enabled));
+		obj.Add(CreateDemoVerbatimElement("Enabled", element.Enabled ?? "True"));
 
 		obj.Add(CreateDemoVerbatimElement("GameTimeContext", element.GameTimeContext));
 		obj.Add(CreateDemoStringElement("Name", element.Name));

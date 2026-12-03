@@ -24,7 +24,8 @@ public class DemoXElementParameterWriter : IDemoXElementWriter<Parameter> {
 			styledType += "%";
 		obj.Add(CreateDemoStringElement("Type", styledType));
 		obj.Add(CreateDemoStringElement("Value", element.SerializedValue));
-		obj.Add(CreateDemoVerbatimElement("Constant", element.ConstantFlag));
+		// Always present in the corpora; every Implicit parameter is Constant.
+		obj.Add(CreateDemoVerbatimElement("Constant", element.ConstantFlag ?? (element.Implicit ? "True" : "False")));
 
 		if (!settings.RemoveDefaultValueTypes || element.Implicit) obj.Add(CreateDemoBoolElement("Implicit", element.Implicit));
 		obj.Add(CreateDemoVerbatimElement("MinValue", element.MinValue));

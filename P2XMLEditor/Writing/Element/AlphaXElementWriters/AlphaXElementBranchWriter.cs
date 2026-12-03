@@ -14,12 +14,11 @@ public class AlphaXElementBranchWriter : IAlphaXElementWriter<Branch> {
 		var obj = new XElement("object");
 
 		obj.Add(CreateDemoListElementAsLong("BranchConditions", element.BranchConditions.Select(c => c.Id)));
-		obj.Add(CreateDemoVerbatimElement("DefaultName", element.DefaultName));
+		obj.Add(CreateDemoVerbatimElement("DefaultName", element.DefaultName ?? "Default"));
 		obj.Add(new XElement("BranchType", element.BranchType.Serialize()));
 
-		if (element.BranchVariantInfo != null)
-			obj.Add(new XElement("BranchVariantInfo.List",
-				element.BranchVariantInfo.Select(info => new XElement("value", info.Name + "MESS&CAST&INFO" + info.Type))));
+		obj.Add(new XElement("BranchVariantInfo.List",
+				(element.BranchVariantInfo ?? []).Select(info => new XElement("value", info.Name + "MESS&CAST&INFO" + info.Type))));
 
 		obj.Add(CreateDemoListElementAsLong("EntryPoints", element.EntryPoints.Select(e => e.Id)));
 

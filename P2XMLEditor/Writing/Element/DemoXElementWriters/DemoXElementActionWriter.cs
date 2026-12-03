@@ -37,7 +37,7 @@ public class DemoXElementActionWriter : IDemoXElementWriter<Action> {
 		);
 
 		// TODO: figure out what the default is (likely true) and strip that check to just output "true" when null
-		if (element.Enabled.HasValue) obj.Add(CreateDemoBoolElement("Enabled", element.Enabled.Value));
+		obj.Add(CreateDemoBoolElement("Enabled", element.Enabled ?? true));
 
 		obj.Add(CreateGuidElement(element.Id));
 		return obj;

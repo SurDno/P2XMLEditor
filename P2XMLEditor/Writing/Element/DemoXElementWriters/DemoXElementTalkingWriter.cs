@@ -32,7 +32,7 @@ public class DemoXElementTalkingWriter : IDemoXElementWriter<Talking> {
 		if (element.OutputLinkIds != null) obj.Add(CreateDemoListElementAsLong("OutputLinks", element.OutputLinkIds));
 
 		if (!settings.RemoveDefaultValueTypes || element.Initial) obj.Add(CreateDemoBoolElement("Initial", element.Initial));
-		obj.Add(Helper.InnerXmlHelper.CreateInnerListElement("Comments", element.CommentsList));
+		obj.Add(Helper.InnerXmlHelper.CreateInnerListElement("Comments", element.CommentsList ?? ""));
 
 		obj.Add(
 			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),

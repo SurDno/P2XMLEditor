@@ -13,7 +13,7 @@ public class DemoXElementSpeechWriter : IDemoXElementWriter<Speech> {
 	public XElement ToXml(Speech element, WriterSettings settings) {
 		var obj = CreateDemoBaseElement(element.Id);
 
-		obj.Add(CreateDemoVerbatimElement("GraphPlacement", element.GraphPlacement));
+		obj.Add(CreateDemoVerbatimElement("GraphPlacement", element.GraphPlacement ?? "SPEECH_PLACEMENT_VERTICAL"));
 
 		obj.Add(CreateDemoListElementAsLong("Replyes", element.Replies.Select(r => r.Id)));
 		obj.Add(new XElement("Text", element.Text.Id));
@@ -38,7 +38,7 @@ public class DemoXElementSpeechWriter : IDemoXElementWriter<Speech> {
 		);
 
 		if (!settings.RemoveDefaultValueTypes || element.Initial) obj.Add(CreateDemoBoolElement("Initial", element.Initial));
-		obj.Add(Helper.InnerXmlHelper.CreateInnerListElement("Comments", element.CommentsList));
+		obj.Add(Helper.InnerXmlHelper.CreateInnerListElement("Comments", element.CommentsList ?? ""));
 
 		obj.Add(
 			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
