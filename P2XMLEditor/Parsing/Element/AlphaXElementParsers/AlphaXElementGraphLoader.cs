@@ -56,6 +56,7 @@ public class AlphaXElementGraphLoader : IParser<RawGraphData> {
 					? ParseDemoList(element, "NotifyUsersInfo").ToArray() : null,
 				ParentFolder = element.Element("ParentFolder")?.Value
 			};
+			raw.CommentsList = Helper.InnerXmlHelper.ReadInnerList(element, "Comments");
 
 			raws.Add(raw);
 		}

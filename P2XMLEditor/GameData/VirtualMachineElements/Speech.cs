@@ -31,7 +31,11 @@ public class Speech(ulong id) : VmElement(id), IFiller<RawSpeechData> {
 	public string Name { get; set; }
 	public Talking Parent { get; set; }
 
+	// Demo/Alpha-only: Comments.List inner XML, preserved verbatim for roundtrip (null when absent).
+	public string? CommentsList { get; set; }
+
 	public void FillFromRawData(RawSpeechData data, VirtualMachine vm) {
+		CommentsList = data.CommentsList;
 		Replies = [];
 		foreach (var replyId in data.ReplyIds) 
 			Replies.Add(vm.GetElement<Reply>(replyId));

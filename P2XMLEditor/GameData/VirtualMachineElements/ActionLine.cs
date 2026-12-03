@@ -24,7 +24,11 @@ public class ActionLine(ulong id) : VmElement(id), IFiller<RawActionLineData>, I
 	public string Name { get; set; }
 	public VmEither<State, Graph, Branch, Talking, Speech> LocalContext { get; set; }
 	public int OrderIndex { get; set; }
+	// Demo/Alpha-only: Comments.List inner XML, preserved verbatim for roundtrip (null when absent).
+	public string? CommentsList { get; set; } = "";
+
 	public void FillFromRawData(RawActionLineData data, VirtualMachine vm) {
+		CommentsList = data.CommentsList ?? "";
 		Actions = [];
 		if (data.ActionIds != null)
 			foreach (var actionId in data.ActionIds)

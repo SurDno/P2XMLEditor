@@ -44,6 +44,7 @@ public class AlphaXElementTalkingLoader : IParser<RawTalkingData> {
 				OutputLinkIds = element.Element("OutputLinks.List") != null
 					? ParseDemoListAsUlong(element, "OutputLinks").ToArray() : null
 			};
+			raw.CommentsList = Helper.InnerXmlHelper.ReadInnerList(element, "Comments");
 
 			raws.Add(raw);
 		}

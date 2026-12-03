@@ -15,8 +15,8 @@ public class DemoXElementActionLineWriter : IDemoXElementWriter<ActionLine> {
 		// 1. Actions.List goes FIRST
 		obj.Add(CreateDemoListElementAsLong("Actions", element.Actions?.Select(a => a.Id) ?? []));
 
-		// 2. Comments.List is always present (self-closing) between Actions.List and ActionLineType
-		obj.Add(new XElement("Comments.List"));
+		// 2. Comments.List (always present in the corpora, empty) between Actions.List and ActionLineType
+		obj.Add(Helper.InnerXmlHelper.CreateInnerListElement("Comments", element.CommentsList));
 
 		obj.Add(new XElement("ActionLineType", element.ActionLineType.Serialize()));
 

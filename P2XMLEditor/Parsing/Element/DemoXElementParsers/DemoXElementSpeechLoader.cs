@@ -52,6 +52,7 @@ public class DemoXElementSpeechLoader : IParser<RawSpeechData> {
 				Name = element.Element("Name")!.Value,
 				ParentId = ulong.Parse(element.Element("Parent")!.Value)
 			};
+			raw.CommentsList = Helper.InnerXmlHelper.ReadInnerList(element, "Comments");
 
 			raws.Add(raw);
 		}

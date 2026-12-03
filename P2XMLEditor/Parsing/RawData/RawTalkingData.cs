@@ -17,6 +17,7 @@ public struct RawTalkingData {
 	public string? InputParamsInfo;
 	public string[]? NotifyUsersInfo;
 	public ulong[]? OutputLinkIds;
+	public string? CommentsList; // Demo/Alpha: inner XML of Comments.List; "" when present but empty
 
 	public override int GetHashCode() => Id.GetHashCode();
 }

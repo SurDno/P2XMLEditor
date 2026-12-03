@@ -37,7 +37,11 @@ public class Graph(ulong id) : VmElement(id), IFiller<RawGraphData>, IGraphEleme
 	public string[]? NotifyUsersInfo { get; set; }
 	public string? ParentFolder { get; set; }
 	
+	// Demo/Alpha-only: Comments.List inner XML, preserved verbatim for roundtrip (null when absent).
+	public string? CommentsList { get; set; }
+
 	public void FillFromRawData(RawGraphData data, VirtualMachine vm) {
+		CommentsList = data.CommentsList;
 		States = data.StateIds?.Select(vm.GetElement<State, Graph, Branch, Talking>).ToList() ?? [];
 		EventLinks = data.EventLinkIds?.Select(vm.GetElement<GraphLink>).ToList() ?? [];
 		GraphType = data.GraphType.Deserialize<GraphType>();

@@ -30,7 +30,11 @@ public class Talking(ulong id) : VmElement(id), IFiller<RawTalkingData> {
 	public string[]? NotifyUsersInfo { get; set; }
 	public ulong[]? OutputLinkIds { get; set; }
 	
+	// Demo/Alpha-only: Comments.List inner XML, preserved verbatim for roundtrip (null when absent).
+	public string? CommentsList { get; set; }
+
 	public void FillFromRawData(RawTalkingData data, VirtualMachine vm) {
+		CommentsList = data.CommentsList;
 		States = data.StateIds.Select(vm.GetElement<Branch, Speech, State>).ToList();
 		EventLinks = [];
 		foreach (var eventLinkId in data.EventLinkIds) 

@@ -40,6 +40,7 @@ public class DemoXElementMindMapNodeLoader : IParser<RawMindMapNodeData> {
 				GraphPosition = ParseGraphPosition(element.Element("GraphPosition")?.Value),
 				Initial = element.Element("Initial")?.Let(ParseBool) ?? false
 			};
+			raw.CommentsList = Helper.InnerXmlHelper.ReadInnerList(element, "Comments");
 
 			raws.Add(raw);
 		}
