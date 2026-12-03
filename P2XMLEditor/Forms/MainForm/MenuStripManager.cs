@@ -15,6 +15,8 @@ using P2XMLEditor.Helper;
 using P2XMLEditor.Services;
 using P2XMLEditor.Logging;
 using P2XMLEditor.Suggestions;
+using P2XMLEditor.Validation;
+using P2XMLEditor.Forms.MainForm.Validation;
 
 namespace P2XMLEditor.Forms.MainForm;
 
@@ -69,6 +71,10 @@ public class MenuStripManager {
 
 	   _menuStrip.Items.Add(refactorMenu);
 	   _menuStrip.Items.Add(cleanupMenu);
+
+	   var validateMenu = new ToolStripMenuItem("Validate VM");
+	   validateMenu.Click += ValidateVm_Click;
+	   _menuStrip.Items.Add(validateMenu);
 	   
 	   windowMenu.DropDownOpening += (_, _) => UpdateWindowMenu(windowMenu);
 
@@ -278,6 +284,16 @@ public class MenuStripManager {
 		   };
 		   currentMenu.DropDownItems.Add(leaf);
 	   }
+   }
+
+   private void ValidateVm_Click(object? sender, EventArgs e) {
+	   var vm = _mainForm.VirtualMachine;
+	   if (vm == null) {
+		   MessageBox.Show("No virtual machine loaded.", "Validate VM", MessageBoxButtons.OK, MessageBoxIcon.Information);
+		   return;
+	   }
+	   var issues = VmValidator.RunAll(vm);
+	   new ValidationResultsForm(_mainForm, vm, issues).Show(_mainForm);
    }
 
    private void LoadVmMenuItem_Click(object? sender, EventArgs e) {
