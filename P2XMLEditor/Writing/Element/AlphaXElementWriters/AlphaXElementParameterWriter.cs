@@ -12,6 +12,7 @@ public class AlphaXElementParameterWriter : IAlphaXElementWriter<Parameter> {
 		var obj = new XElement("object");
 
 		obj.Add(CreateDemoStringElement("Name", element.Name));
+		if (element.DisplayName != null) obj.Add(new XElement("DisplayName", element.DisplayName));
 		// The owner component by name, which is how the demo records it — the id form the release
 		// uses has no place here. Absent for a custom parameter, exactly as FindOwnerComponent
 		// answers null for one, matching the real files.
@@ -23,13 +24,17 @@ public class AlphaXElementParameterWriter : IAlphaXElementWriter<Parameter> {
 			styledType += "%";
 		obj.Add(CreateDemoStringElement("Type", styledType));
 		obj.Add(CreateDemoStringElement("Value", element.SerializedValue));
+		if (element.ConstantFlag != null) obj.Add(new XElement("Constant", element.ConstantFlag));
 
 		if (!settings.RemoveDefaultValueTypes || element.Implicit) obj.Add(CreateDemoBoolElement("Implicit", element.Implicit));
+		if (element.MinValue != null) obj.Add(new XElement("MinValue", element.MinValue));
+		if (element.MaxValue != null) obj.Add(new XElement("MaxValue", element.MaxValue));
 
 		if (element.Parent != null) obj.Add(new XElement("Parent", element.Parent.Value.Id));
 		// ParamType is the demo's Custom flag. It has to be written for the value to survive a
 		// reload — the loader reads custom-ness back from here — so it is not gated on StripNames.
 		obj.Add(new XElement("ParamType", element.IsCustom() ? "PARAM_TYPE_CUSTOM" : "PARAM_TYPE_STANDART"));
+		if (element.ParentFolder != null) obj.Add(new XElement("ParentFolder", element.ParentFolder));
 		obj.Add(CreateGuidElement(element.Id));
 
 		return obj;

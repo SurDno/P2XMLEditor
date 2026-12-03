@@ -38,6 +38,11 @@ public class DemoXElementParameterLoader : IParser<RawParameterData> {
 			// every parameter loaded as standard, so IsCustom answered no for all of them and the
 			// editor could not tell a custom parameter from a built-in one.
 			raw.Custom = element.Element("ParamType")?.Value == "PARAM_TYPE_CUSTOM";
+			raw.DisplayName = element.Element("DisplayName")?.Value;
+			raw.Constant = element.Element("Constant")?.Value;
+			raw.MinValue = element.Element("MinValue")?.Value;
+			raw.MaxValue = element.Element("MaxValue")?.Value;
+			raw.ParentFolder = element.Element("ParentFolder")?.Value;
 
 			raws.Add(raw);
 		}

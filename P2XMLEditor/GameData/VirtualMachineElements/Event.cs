@@ -29,7 +29,14 @@ public class Event(ulong id) : VmElement(id), IFiller<RawEventData> {
 	public Parameter? EventParameter { get; set; }
 	public Condition? Condition { get; set; }
 	public string? GameTimeContext { get; set; }
-	
+
+	// Demo/Alpha-only editor fields, preserved verbatim for roundtrip (null when absent).
+	public string? DisplayName { get; set; }
+	public string? TimeLinePosition { get; set; }
+	public string? EventType { get; set; }
+	public string? Enabled { get; set; }
+	public string? ParentFolder { get; set; }
+
 	public List<Message> Messages { get; set; } = [];
 	public (string Name, string Type)[]? RawMessagesInfo { get; set; } // for manual = false evts
 
@@ -44,6 +51,11 @@ public class Event(ulong id) : VmElement(id), IFiller<RawEventData> {
 		Repeated = data.Repeated;
 		Name = data.Name;
 		GameTimeContext = data.GameTimeContext;
+		DisplayName = data.DisplayName;
+		TimeLinePosition = data.TimeLinePosition;
+		EventType = data.EventType;
+		Enabled = data.Enabled;
+		ParentFolder = data.ParentFolder;
 		Parent = vm.GetElement<Blueprint, Quest, FunctionalComponent, Character, GameRoot>(data.ParentId);
 		EventParameter = data.EventParameterId.HasValue ? 
 			vm.GetElement<Parameter>(data.EventParameterId.Value) : null;
