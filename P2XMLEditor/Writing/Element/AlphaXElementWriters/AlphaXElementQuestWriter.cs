@@ -23,7 +23,7 @@ public class AlphaXElementQuestWriter : IAlphaXElementWriter<Quest> {
 		obj.Add(CreateDemoDictAsLong("StandartParams", element.StandartParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
 		obj.Add(CreateDemoDictAsLong("CustomParams", element.CustomParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
 		
-		obj.Add(CreateDemoStringElement("GameTimeContext", element.GameTimeContext));
+		obj.Add(CreateDemoVerbatimElement("GameTimeContext", element.GameTimeContext));
 		obj.Add(CreateDemoStringElement("Name", element.Name));
 		
 		if (element.Parent != null)

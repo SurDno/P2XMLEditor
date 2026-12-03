@@ -13,7 +13,8 @@ public class AlphaXElementGameStringWriter : IAlphaXElementWriter<GameString> {
 
 		var dict = new XElement("language_strings.Dict");
 		foreach (var lang in settings.Languages) {
-			dict.Add(new XElement(lang, element.GetText(lang)));
+			var text = element.GetText(lang);
+			dict.Add(new XElement(lang, text.Length == 0 ? EmptyValueText(3) : text));
 		}
 		obj.Add(dict);
 

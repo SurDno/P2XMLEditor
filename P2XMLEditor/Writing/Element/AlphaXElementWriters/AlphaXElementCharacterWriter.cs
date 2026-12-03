@@ -23,7 +23,7 @@ public class AlphaXElementCharacterWriter : IAlphaXElementWriter<Character> {
 		obj.Add(CreateDemoDictAsLong("StandartParams", element.StandartParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
 		obj.Add(CreateDemoDictAsLong("CustomParams", element.CustomParams?.ToDictionary(k => k.Key, v => v.Value.Id)));
 		
-		obj.Add(CreateDemoStringElement("GameTimeContext", element.GameTimeContext));
+		obj.Add(CreateDemoVerbatimElement("GameTimeContext", element.GameTimeContext));
 		obj.Add(CreateDemoStringElement("Name", element.Name));
 		
 		if (element.Parent != null)
@@ -34,9 +34,9 @@ public class AlphaXElementCharacterWriter : IAlphaXElementWriter<Character> {
 		obj.Add(CreateDemoListElementAsLong("ChildObjects", element.ChildObjects?.Select(c => c.Id) ?? []));
 
 		obj.Add(
-			CreateDemoStringElement("WorldPositionGuid", element.WorldPositionGuid),
-			CreateDemoStringElement("EngineTemplateID", element.EngineTemplateId),
-			CreateDemoStringElement("EngineBaseTemplateID", element.EngineBaseTemplateId)
+			CreateDemoVerbatimElement("WorldPositionGuid", element.WorldPositionGuid),
+			CreateDemoVerbatimElement("EngineTemplateID", element.EngineTemplateId),
+			CreateDemoVerbatimElement("EngineBaseTemplateID", element.EngineBaseTemplateId)
 		);
 
 		if (!settings.RemoveDefaultValueTypes || element.Instantiated) obj.Add(CreateDemoBoolElement("Instantiated", element.Instantiated));

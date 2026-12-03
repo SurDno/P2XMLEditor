@@ -13,9 +13,9 @@ public class DemoXElementGameModeWriter : IDemoXElementWriter<GameMode> {
 
 		if (!settings.RemoveDefaultValueTypes || element.IsMain) obj.Add(CreateDemoBoolElement("IsMain", element.IsMain));
 
-		obj.Add(new XElement("StartGameTime", element.StartGameTime.ToString("d\\.hh\\:mm\\:ss")));
+		obj.Add(new XElement("StartGameTime", $"{element.StartGameTime.Days}:{element.StartGameTime.Hours}:{element.StartGameTime.Minutes}:{element.StartGameTime.Seconds}"));
 		obj.Add(new XElement("GameTimeSpeed", element.GameTimeSpeed));
-		obj.Add(new XElement("StartSolarTime", element.StartSolarTime.ToString("d\\.hh\\:mm\\:ss")));
+		obj.Add(new XElement("StartSolarTime", $"{element.StartSolarTime.Days}:{element.StartSolarTime.Hours}:{element.StartSolarTime.Minutes}:{element.StartSolarTime.Seconds}"));
 		obj.Add(new XElement("SolarTimeSpeed", element.SolarTimeSpeed));
 		obj.Add(CreateDemoStringElement("PlayerRef", element.PlayerRef));
 		obj.Add(CreateDemoStringElement("Name", element.Name));
