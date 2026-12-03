@@ -16,6 +16,7 @@ public class XmlReaderEntryPointLoader : IParser<RawEntryPointData> {
 			if (xr.EndOfContainerReached()) break;
 			var raw = new RawEntryPointData {
 				Id = xr.GetIdAndEnter(),
+				Default = true, // Release carries no Default tag
 				Name = xr.GetStringValueAndAdvance(),
 				ActionLineId = xr.Name == "ActionLine" ? xr.GetULongValueAndAdvance() : null,
 				ParentId = xr.GetULongValueAndAdvance()

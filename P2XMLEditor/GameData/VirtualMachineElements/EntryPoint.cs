@@ -15,12 +15,14 @@ namespace P2XMLEditor.GameData.VirtualMachineElements;
 
 public class EntryPoint(ulong id) : VmElement(id), IFiller<RawEntryPointData> {
 	public string Name { get; set; }
+	public bool Default { get; set; } = true;
 	public ActionLine? ActionLine { get; set; }
 	public VmEither<State, Graph, Branch, Speech, Talking>? Parent { get; set; }
 
 
 	public void FillFromRawData(RawEntryPointData data, VirtualMachine vm) {
 		Name = data.Name;
+		Default = data.Default;
 		ActionLine = data.ActionLineId.HasValue ? vm.GetElement<ActionLine>(data.ActionLineId.Value) : null;
 		Parent = data.ParentId.HasValue ? (VmEither<State, Graph, Branch, Speech, Talking>?)vm.GetElement<State, Graph, Branch, Speech, Talking>(data.ParentId.Value) : null;
 	}

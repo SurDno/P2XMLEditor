@@ -11,10 +11,12 @@ public class AlphaXElementEntryPointWriter : IAlphaXElementWriter<EntryPoint> {
 	public XElement ToXml(EntryPoint element, WriterSettings settings) {
 		var obj = new XElement("object");
 
-		if (element.ActionLine != null)
-			obj.Add(new XElement("ActionLine", element.ActionLine.Id));
+		// Corpus order: [AssociatedEntryPoint], Default, Name, ActionLine, Parent, Guid.
+		if (!settings.RemoveDefaultValueTypes || element.Default)
+			obj.Add(CreateDemoBoolElement("Default", element.Default));
 		obj.Add(
 			settings.StripNames ? null : CreateDemoStringElement("Name", element.Name),
+			element.ActionLine != null ? new XElement("ActionLine", element.ActionLine.Id) : null,
 			element.Parent.HasValue ? new XElement("Parent", element.Parent.Value.Id) : null,
 			CreateGuidElement(element.Id)
 		);
