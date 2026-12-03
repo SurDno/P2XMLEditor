@@ -20,12 +20,12 @@ public class ReleaseXElementGraphLinkWriter : IReleaseXElementWriter<GraphLink> 
 			xElement.Add(new XElement("DestEntryPointIndex", element.DestEntryPointIndex));
 
 		if (element.SourceParams?.Count > 0)
-			xElement.Add(CreateListElement("SourceParams", element.SourceParams));
+			xElement.Add(CreateListElementUnsorted("SourceParams", element.SourceParams));
 		if (element.Source != null)
 			xElement.Add(new XElement("Source", element.Source.Value.Id));
 		if (element.Destination != null)
 			xElement.Add(new XElement("Destination", element.Destination.Value.Id));
-		if (!settings.RemoveDefaultValueTypes || !element.Enabled)
+		if (!settings.RemoveDefaultValueTypes || element.Enabled)
 			xElement.Add(CreateBoolElement("Enabled", element.Enabled));
 		if (!settings.StripNames)
 			xElement.Add(new XElement("Name", element.Name));

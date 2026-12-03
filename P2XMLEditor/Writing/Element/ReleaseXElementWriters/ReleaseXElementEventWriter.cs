@@ -16,7 +16,7 @@ public class ReleaseXElementEventWriter : IReleaseXElementWriter<Event> {
 		xElement.Add(new XElement("EventTime",
 			$"{element.EventTime.Days}:{element.EventTime.Hours}:{element.EventTime.Minutes}:{element.EventTime.Seconds}"));
 		
-		if (!settings.RemoveDefaultValueTypes || !element.Manual)
+		if (!settings.RemoveDefaultValueTypes || element.Manual)
 			xElement.Add(CreateBoolElement("Manual", element.Manual));
 			
 		if (!settings.RemoveDefaultValueTypes || element.EventRaisingType != EventRaisingType.Condition)
@@ -24,9 +24,9 @@ public class ReleaseXElementEventWriter : IReleaseXElementWriter<Event> {
 
 		if (element.Condition != null)
 			xElement.Add(new XElement("Condition", element.Condition.Id));
-		if (!settings.RemoveDefaultValueTypes || !element.ChangeTo)
+		if (!settings.RemoveDefaultValueTypes || element.ChangeTo)
 			xElement.Add(CreateBoolElement("ChangeTo", element.ChangeTo));
-		if (!settings.RemoveDefaultValueTypes || !element.Repeated)
+		if (!settings.RemoveDefaultValueTypes || element.Repeated)
 			xElement.Add(CreateBoolElement("Repeated", element.Repeated));
 		if (element.GameTimeContext != null)
 			xElement.Add(new XElement("GameTimeContext", element.GameTimeContext));

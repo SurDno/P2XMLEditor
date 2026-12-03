@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml.Linq;
 using P2XMLEditor.Data;
 using P2XMLEditor.GameData.VirtualMachineElements;
@@ -17,14 +18,14 @@ public class ReleaseXElementGameModeWriter : IReleaseXElementWriter<GameMode> {
 		);
 		
 		if (!settings.RemoveDefaultValueTypes || element.GameTimeSpeed != 0f)
-			xElement.Add(new XElement("GameTimeSpeed", element.GameTimeSpeed));
+			xElement.Add(new XElement("GameTimeSpeed", element.GameTimeSpeed.ToString(CultureInfo.InvariantCulture)));
 
 		xElement.Add(
 			new XElement("StartSolarTime", $"{sst.Days}:{sst.Hours}:{sst.Minutes}:{sst.Seconds}")
 		);
 		
 		if (!settings.RemoveDefaultValueTypes || element.SolarTimeSpeed != 0f)
-			xElement.Add(new XElement("SolarTimeSpeed", element.SolarTimeSpeed));
+			xElement.Add(new XElement("SolarTimeSpeed", element.SolarTimeSpeed.ToString(CultureInfo.InvariantCulture)));
 
 		xElement.Add(
 			new XElement("PlayerRef", element.PlayerRef),

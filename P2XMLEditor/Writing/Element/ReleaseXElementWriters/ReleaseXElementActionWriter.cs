@@ -27,7 +27,7 @@ public class ReleaseXElementActionWriter : IReleaseXElementWriter<Action> {
 			new XElement("TargetParam", element.TargetParam)
 		);
 		if (element.GetParamStrings()?.Count > 0)
-			xElement.Add(CreateListElement("SourceParams", element.GetParamStrings()));
+			xElement.Add(CreateListElementUnsorted("SourceParams", element.GetParamStrings()));
 		if (!settings.StripNames)
 			xElement.Add(CreateSelfClosingElement("Name", element.Name));
 		xElement.Add(
