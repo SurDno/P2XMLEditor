@@ -23,6 +23,10 @@ public abstract class ParameterHolder(ulong id) : VmElement(id), INamedElement {
 	public List<string>? InheritanceInfo { get; set; }
 	public List<Event>? Events { get; set; }
 	public List<ParameterHolder>? ChildObjects { get; set; }
+	// Demo/Alpha editor-side fields, kept verbatim so they survive a roundtrip (null when absent).
+	public string? BlueprintCategory { get; set; }
+	public string? GameTextObjects { get; set; } // inner XML of GameTextObjects.List
+	public string? ParentFolder { get; set; }
 
 
 	public override void OnDestroy(VirtualMachine vm) {

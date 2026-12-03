@@ -33,6 +33,10 @@ public class AlphaXElementQuestLoader : IParser<RawQuestData> {
 				GameTimeContext = element.Element("GameTimeContext")?.Value,
 				Name = element.Element("Name")!.Value,
 				ParentId = ulong.Parse(element.Element("Parent")!.Value),
+				BlueprintCategory = element.Element("BlueprintCategory")?.Value,
+				GameTextObjects = element.Element("GameTextObjects.List") is { } gto ?
+					string.Concat(gto.Nodes().Select(n => n.ToString(SaveOptions.DisableFormatting))) : null,
+				ParentFolder = element.Element("ParentFolder")?.Value,
 				InheritanceInfo = ParseDemoScalarList(element, "InheritanceInfo"),
 				EventIds = ParseDemoListAsUlong(element, "Events").ToArray(),
 				ChildObjectIds = ParseDemoListAsUlong(element, "ChildObjects").ToArray(),
