@@ -24,7 +24,9 @@ public class DemoXElementSampleLoader : IParser<RawSampleData> {
 			var raw = new RawSampleData {
 				Id = id,
 				SampleType = element.Element("SampleType")!.Value.Deserialize<SampleType>(),
-				EngineId = element.Element("EngineID")!.Value
+				EngineId = element.Element("EngineID")!.Value,
+				Name = element.Element("Name")?.Value,
+				DataFilePath = element.Element("DataFilePath")?.Value
 			};
 
 			raws.Add(raw);

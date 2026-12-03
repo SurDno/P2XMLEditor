@@ -17,10 +17,14 @@ namespace P2XMLEditor.GameData.VirtualMachineElements;
 public class Sample(ulong id) : VmElement(id), IFiller<RawSampleData> {
 	public SampleType SampleType { get; set; }
 	public string EngineId { get; set; }
+	public string? Name { get; set; }
+	public string? DataFilePath { get; set; }
 	
 	public void FillFromRawData(RawSampleData data, VirtualMachine vm) {
 		SampleType = data.SampleType;
 		EngineId = data.EngineId;
+		Name = data.Name;
+		DataFilePath = data.DataFilePath;
 	}
 
 	public static VmElement New(VirtualMachine vm, ulong id, VmElement parent) => throw new NotImplementedException();

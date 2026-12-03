@@ -16,7 +16,7 @@ public class DemoXElementEventWriter : IDemoXElementWriter<Event> {
 		if (element.DisplayName != null) obj.Add(new XElement("DisplayName", element.DisplayName));
 		if (element.TimeLinePosition != null) obj.Add(new XElement("TimeLinePosition", element.TimeLinePosition));
 
-		obj.Add(new XElement("EventTime", element.EventTime.ToString("d\\.hh\\:mm\\:ss")));
+		obj.Add(new XElement("EventTime", $"{element.EventTime.Days}:{element.EventTime.Hours}:{element.EventTime.Minutes}:{element.EventTime.Seconds}"));
 
 		// The demo names this flag "Procedural", which is the tag the loader reads back; the writer
 		// wrote "Manual" — the release format's name — so it round-tripped through neither reader.
