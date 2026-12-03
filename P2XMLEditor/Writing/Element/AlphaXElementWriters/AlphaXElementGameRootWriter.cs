@@ -34,7 +34,8 @@ public class AlphaXElementGameRootWriter : IAlphaXElementWriter<GameRoot> {
 		obj.Add(CreateDemoListElement("BaseToEngineGuidsTable", pairs ?? []));
 		obj.Add(WriteScenesStructure(element.HierarchyScenesStructure));
 		if (element.CacheInfo != null) obj.Add(CreateDemoListElement("CacheInfo", element.CacheInfo));
-		obj.Add(CreateDemoListElement("HierarchyEngineGuidsTable", element.HierarchyEngineGuidsTable ?? []));
+		if (element.HierarchyEngineGuidsTablePresent || element.HierarchyEngineGuidsTable is { Count: > 0 })
+			obj.Add(CreateDemoListElement("HierarchyEngineGuidsTable", element.HierarchyEngineGuidsTable ?? []));
 
 		obj.Add(CreateDemoListElementAsLong("FunctionalComponents", element.FunctionalComponents.Select(c => c.Id)));
 		if (element.EventGraph != null)
