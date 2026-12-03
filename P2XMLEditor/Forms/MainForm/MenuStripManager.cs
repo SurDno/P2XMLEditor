@@ -339,7 +339,10 @@ public class MenuStripManager {
 
 		   writer.SaveVirtualMachine(settings);
 		   
-		   VersionXmlGenerator.Generate(vmSettings.OutputPath, vmSettings, _mainForm.VirtualMachine.GetDataCapacity());
+		   // Only the release format has a Version.xml; writing one for demo/alpha output would make
+		   // the saved VM reopen as release.
+		   if (settings.Format == WriterFormat.Release)
+			   VersionXmlGenerator.Generate(vmSettings.OutputPath, vmSettings, _mainForm.VirtualMachine.GetDataCapacity());
 		   MessageBox.Show("Virtual machine saved successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 	   } catch (Exception ex) {
 		   MessageBox.Show($"Failed to save virtual machine:\n{ex}", "Save Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
