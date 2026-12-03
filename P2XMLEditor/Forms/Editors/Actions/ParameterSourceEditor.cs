@@ -400,7 +400,11 @@ public sealed class ParameterSourceEditor : UserControl {
 	private bool LiteralIsChosen =>
 		VmTypeCompatibility.EnumTypeOf(_expectedType) != null || _expectedType?.BaseType == VmType.Boolean;
 
-	private bool LiteralIsNamedObject => _constraint?.Form == SlotValueForm.Name;
+	/// <summary>
+	/// A literal typed into the editable name box: an object name or a component name. Both
+	/// are written verbatim, so the box only guides and never rewrites the string.
+	/// </summary>
+	private bool LiteralIsNamedObject => _constraint?.Form is SlotValueForm.Name or SlotValueForm.ComponentName;
 
 	private static string SafeWrite(ParameterSource source) {
 		try {
@@ -758,13 +762,25 @@ public sealed class ParameterSourceEditor : UserControl {
 		OnUserEdit(null);
 	}
 
-	/// <summary>Names of the objects a name-form slot accepts.</summary>
+	/// <summary>Names a name-form slot accepts: object names, or component names.</summary>
 	private void PopulateObjectNames() {
 		var current = _named.Text;
 		var previouslySuppressed = _suppressEvents;
 		_suppressEvents = true;
 		try {
 			_named.Items.Clear();
+			if (_constraint?.Form == SlotValueForm.ComponentName) {
+				foreach (var name in Enum.GetValues<VmComponent>().Where(c => c != VmComponent.None)
+							 .Select(VmTypeHelper.SerializeComponent)
+							 // Components the enum does not list but functions live on, such as
+							 // "DiseaseComponent", which the corpus passes here.
+							 .Concat(FunctionSignature.AvailableNames.Select(FunctionSignature.ComponentOf))
+							 .Distinct(StringComparer.Ordinal)
+							 .OrderBy(n => n, StringComparer.Ordinal))
+					_named.Items.Add(name);
+				_named.Text = current;
+				return;
+			}
 			foreach (var name in ConstrainedObjects().Select(o => o.Name).Distinct(StringComparer.Ordinal)
 						 .OrderBy(n => n, StringComparer.Ordinal))
 				_named.Items.Add(name);
