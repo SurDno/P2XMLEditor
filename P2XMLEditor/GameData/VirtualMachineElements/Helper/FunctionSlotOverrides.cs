@@ -9,7 +9,13 @@ public enum SlotValueForm {
 	Reference,
 
 	/// <summary>The object's name, written as a plain string.</summary>
-	Name
+	Name,
+
+	/// <summary>
+	/// The serialized name of a component kind ("Common", "Storage", ...), written as a plain
+	/// string. The engine resolves it with VMBaseEntity.GetComponentByName.
+	/// </summary>
+	ComponentName
 }
 
 /// <summary>
@@ -49,6 +55,11 @@ public static class FunctionSlotOverrides {
 	/// Storable-by-reference: every one of the 381 ByTemplate calls whose Template argument is
 	/// written as a plain object id points at an object carrying Storable; the rest are engine
 	/// GUIDs for the same kinds of object.
+	///
+	/// Component-by-name: the GameComponent group operations (SetCustomTagsDistribution,
+	/// ProcessCustomVarGroupObjectAction, SetCustom[Var]GroupObjectStatuses) take a component
+	/// name which GameComponent passes straight to GetComponentByName as a filter over the
+	/// objects under the root. The corpus only ever writes a known component name there.
 	/// </summary>
 	private static readonly Dictionary<(string Function, string Slot), SlotConstraint> Overrides = new() {
 		[("Market.SetMultiStorablesFixedPrices", "StorageGroup")] = new(SlotValueForm.Name, VmComponent.Storable),
@@ -57,7 +68,12 @@ public static class FunctionSlotOverrides {
 		[("Storage.PickUpByTemplate", "Template")] = new(SlotValueForm.Reference, VmComponent.Storable),
 		[("Storage.PickUpByTemplate_v1", "Template")] = new(SlotValueForm.Reference, VmComponent.Storable),
 		[("Storage.PickUpToInentoryByTemplate", "Template")] = new(SlotValueForm.Reference, VmComponent.Storable),
-		[("Storage.AddItemOrDropByTemplate", "Template")] = new(SlotValueForm.Reference, VmComponent.Storable)
+		[("Storage.AddItemOrDropByTemplate", "Template")] = new(SlotValueForm.Reference, VmComponent.Storable),
+
+		[("GameComponent.SetCustomTagsDistribution", "Component")] = new(SlotValueForm.ComponentName),
+		[("GameComponent.ProcessCustomVarGroupObjectAction", "ActionName")] = new(SlotValueForm.ComponentName),
+		[("GameComponent.SetCustomGroupObjectStatuses", "FuncComponentName")] = new(SlotValueForm.ComponentName),
+		[("GameComponent.SetCustomVarGroupObjectStatuses", "StatusName")] = new(SlotValueForm.ComponentName)
 	};
 
 	public static SlotConstraint? For(string functionName, string slotName) =>
