@@ -8,6 +8,7 @@ using P2XMLEditor.Forms.MainForm.Actions;
 using P2XMLEditor.Forms.MainForm.Combinations;
 using P2XMLEditor.Forms.MainForm.Dialogs;
 using P2XMLEditor.Forms.MainForm.Expressions;
+using P2XMLEditor.Forms.MainForm.Folders;
 using P2XMLEditor.Forms.MainForm.Graphs;
 using P2XMLEditor.Forms.MainForm.Hierarchy;
 using P2XMLEditor.Forms.MainForm.Holders;
@@ -87,6 +88,7 @@ public class MainForm : Form {
 			return browser;
 		});
 		RegisterTabFactory("Hierarchy", () => new HierarchyBrowser(_virtualMachine) { Dock = DockStyle.Fill });
+		RegisterTabFactory("Folders", () => new FoldersBrowser(_virtualMachine, ShowElement) { Dock = DockStyle.Fill });
 
 		foreach (var type in _virtualMachine.ElementsByType.Keys) {
 			if (type == typeof(VmElement) || type == typeof(object)) continue;
