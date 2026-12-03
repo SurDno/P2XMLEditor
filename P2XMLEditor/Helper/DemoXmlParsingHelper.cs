@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -12,6 +13,10 @@ public static class DemoXmlParsingHelper {
 
 	public static XElement? CreateDemoStringElement(string name, string? value) =>
 		string.IsNullOrEmpty(value) ? null : new(name, value);
+
+	/// <summary>A layout point in the Demo/Alpha form "{X=32,Y=-41}"; null (nothing added) when the element had none.</summary>
+	public static XElement? CreateGraphPointElement(string name, (int X, int Y)? point) =>
+		point is { } p ? new(name, FormattableString.Invariant($"{{X={p.X},Y={p.Y}}}")) : null;
 
 	public static XElement CreateDemoBoolElement(string name, bool value) => 
 		new(name, value ? "True" : "False");

@@ -21,6 +21,7 @@ public class Talking(ulong id) : VmElement(id), IFiller<RawTalkingData> {
 	public bool IgnoreBlock { get; set; }
 	public VmEither<Blueprint, Character> Owner { get; set; }
 	public bool Initial { get; set; }
+	public (int X, int Y)? GraphPosition { get; set; }
 	public string Name { get; set; }
 	public Graph Parent { get; set; }
 	
@@ -38,6 +39,7 @@ public class Talking(ulong id) : VmElement(id), IFiller<RawTalkingData> {
 		foreach (var inputLinkId in data.InputLinkIds) 
 			InputLinks.Add(vm.GetElement<GraphLink>(inputLinkId));
 		Initial = data.Initial;
+		GraphPosition = data.GraphPosition;
 		Name = data.Name;
 		Parent = vm.GetElement<Graph>(data.ParentId);
 	}

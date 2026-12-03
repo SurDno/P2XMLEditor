@@ -10,6 +10,7 @@ public struct RawGraphLinkData {
 	public ulong? SourceId;
 	public ulong? DestinationId;
 	public bool Enabled;
+	public (int X, int Y)? FreePoint;
 	public string Name;
 	public ulong ParentId;
 

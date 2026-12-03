@@ -9,6 +9,7 @@ public struct RawTalkingData {
 	public bool IgnoreBlock;
 	public ulong OwnerId;
 	public bool Initial;
+	public (int X, int Y)? GraphPosition;
 	public string Name;
 	public ulong ParentId;
 

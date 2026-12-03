@@ -13,6 +13,8 @@ public class DemoXElementSpeechWriter : IDemoXElementWriter<Speech> {
 	public XElement ToXml(Speech element, WriterSettings settings) {
 		var obj = CreateDemoBaseElement(element.Id);
 
+		if (element.GraphPlacement != null) obj.Add(new XElement("GraphPlacement", element.GraphPlacement));
+
 		obj.Add(CreateDemoListElementAsLong("Replyes", element.Replies.Select(r => r.Id)));
 		obj.Add(new XElement("Text", element.Text.Id));
 		obj.Add(new XElement("AuthorGuid", element.AuthorGuid.Id));
@@ -26,6 +28,7 @@ public class DemoXElementSpeechWriter : IDemoXElementWriter<Speech> {
 		if (!settings.RemoveDefaultValueTypes || element.IgnoreBlock) obj.Add(CreateDemoBoolElement("IgnoreBlock", element.IgnoreBlock));
 
 		obj.Add(new XElement("Owner", element.Owner.Id));
+		obj.Add(CreateGraphPointElement("GraphPosition", element.GraphPosition));
 
 		obj.Add(
 			CreateDemoListElementAsLong("InputLinks", element.InputLinks?.Select(l => l.Id) ?? []),

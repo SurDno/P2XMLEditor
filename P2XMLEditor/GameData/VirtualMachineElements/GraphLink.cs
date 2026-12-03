@@ -24,6 +24,7 @@ public class GraphLink(ulong id) : VmElement(id), IFiller<RawGraphLinkData> {
 	public VmEither<Graph, Branch, Speech, State, GraphPlaceholder>? Source { get; set; }
 	public VmEither<Graph, Branch, Speech, State, Talking>? Destination { get; set; }
 	public bool Enabled { get; set; } = true;
+	public (int X, int Y)? FreePoint { get; set; }
 	public string Name { get; set; }
 	public VmEither<Graph, Talking> Parent { get; set; }
 
@@ -54,6 +55,7 @@ public class GraphLink(ulong id) : VmElement(id), IFiller<RawGraphLinkData> {
 		if (data.DestinationId.HasValue)
 			Destination = vm.GetElement<Graph, Branch, Speech, State, Talking>(data.DestinationId.Value);
 		Enabled = data.Enabled;
+		FreePoint = data.FreePoint;
 		Name = data.Name;
 		Parent = vm.GetElement<Graph, Talking>(data.ParentId);
 	}

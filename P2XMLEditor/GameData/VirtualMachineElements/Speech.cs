@@ -25,6 +25,8 @@ public class Speech(ulong id) : VmElement(id), IFiller<RawSpeechData> {
 	public List<GraphLink>? InputLinks { get; set; }
 	public List<GraphLink>? OutputLinks { get; set; }
 	public bool Initial { get; set; }
+	public (int X, int Y)? GraphPosition { get; set; }
+	public string? GraphPlacement { get; set; }
 	public string Name { get; set; }
 	public Talking Parent { get; set; }
 
@@ -52,6 +54,8 @@ public class Speech(ulong id) : VmElement(id), IFiller<RawSpeechData> {
 				OutputLinks.Add(vm.GetElement<GraphLink>(outputLinkId));
 		}
 		Initial = data.Initial;
+		GraphPosition = data.GraphPosition;
+		GraphPlacement = data.GraphPlacement;
 		Name = data.Name;
 		Parent = vm.GetElement<Talking>(data.ParentId);
 	}

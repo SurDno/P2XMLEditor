@@ -46,6 +46,7 @@ public class AlphaXElementGraphLoader : IParser<RawGraphData> {
 				InputLinkIds = ParseDemoListAsUlong(element, "InputLinks").ToArray(),
 				OutputLinkIds = ParseDemoListAsUlong(element, "OutputLinks").ToArray(),
 				Initial = element.Element("Initial")?.Let(ParseBool) ?? false,
+				GraphPosition = ParseGraphPoint(element.Element("GraphPosition")),
 				Name = element.Element("Name")!.Value,
 				ParentId = ulong.Parse(element.Element("Parent")!.Value),
 				SubstituteGraphId = element.Element("SubstituteGraph") != null ?

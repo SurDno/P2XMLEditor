@@ -13,6 +13,8 @@ public struct RawSpeechData {
 	public ulong[]? InputLinkIds;
 	public ulong[]? OutputLinkIds;
 	public bool Initial;
+	public (int X, int Y)? GraphPosition;
+	public string? GraphPlacement;
 	public string Name;
 	public ulong ParentId;
 
