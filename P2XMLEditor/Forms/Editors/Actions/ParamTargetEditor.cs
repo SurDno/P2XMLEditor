@@ -369,7 +369,8 @@ public sealed class ParamTargetEditor : UserControl {
 
 	/// <summary>
 	/// The target's own standard slots when it is known, otherwise every standard slot name in
-	/// the data — the fallback is broad, but a "Component.Param" target is resolved by name at
+	/// the data plus every property the engine declares (<see cref="ComponentPropertyRegistry"/>)
+	/// — the fallback is broad, but a "Component.Param" target is resolved by name at
 	/// runtime and narrowing it further would hide legitimate choices.
 	/// </summary>
 	private IEnumerable<string> ComponentParamNames(ParameterHolder? holder) {
@@ -378,6 +379,7 @@ public sealed class ParamTargetEditor : UserControl {
 
 		return _vm.AllParameterHolders()
 			.SelectMany(h => h.StandartParams?.Keys ?? Enumerable.Empty<string>())
+			.Concat(ComponentPropertyRegistry.AllKeys)
 			.Distinct(StringComparer.Ordinal)
 			.Where(FitsExpected)
 			.OrderBy(k => k, StringComparer.Ordinal)
