@@ -27,6 +27,9 @@ public class VirtualMachineReader {
 		var type = DetectVmType(vmPath);
 		_vm = new VirtualMachine(ReadDataCapacity(vmPath, type), GetTemplateManager(templatesPath), type);
 		_vm.VmMetadata = ReadVmMetadata(vmPath, type);
+		var demoVersionPath = Path.Combine(vmPath, DemoVersionInfo.FileName);
+		if (type == GameType.Demo && File.Exists(demoVersionPath))
+			_vm.DemoVersion = DemoVersionInfo.Read(demoVersionPath);
 
 		_executor = type switch {
 			GameType.Demo => new DemoXElementParsingExecutor(),

@@ -17,6 +17,8 @@ public class VirtualMachine {
 	public readonly TemplateManager TemplateManagerInst;
 	public readonly GameType Type;
 	public VmVersionSettings? VmMetadata { get; set; }
+	/// <summary>Raw contents of the demo's Version.txt; null when absent or not a demo VM.</summary>
+	public DemoVersionInfo? DemoVersion { get; set; }
 
 	public readonly Dictionary<Type, List<VmElement>> ElementsByType = new() {
 		[typeof(VmElement)] = [],
