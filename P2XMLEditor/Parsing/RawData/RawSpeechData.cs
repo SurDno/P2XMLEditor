@@ -7,6 +7,7 @@ public struct RawSpeechData {
 	public ulong AuthorGuidId;
 	public bool OnlyOnce;
 	public bool IsTrade;
+	public int? SpeechIndex;
 	public ulong[] EntryPointIds;
 	public bool IgnoreBlock;
 	public ulong OwnerId;

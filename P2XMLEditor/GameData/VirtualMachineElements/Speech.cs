@@ -19,6 +19,7 @@ public class Speech(ulong id) : VmElement(id), IFiller<RawSpeechData> {
 	public VmEither<Blueprint, Character> AuthorGuid { get; set; }
 	public bool OnlyOnce { get; set; }
 	public bool IsTrade { get; set; }
+	public int? SpeechIndex { get; set; } // Demo/Alpha only
 	public List<EntryPoint> EntryPoints { get; set; }
 	public bool IgnoreBlock { get; set; }
 	public VmEither<Blueprint, Character> Owner { get; set; }
@@ -38,6 +39,7 @@ public class Speech(ulong id) : VmElement(id), IFiller<RawSpeechData> {
 		AuthorGuid = vm.GetElement<Blueprint, Character>(data.AuthorGuidId);
 		OnlyOnce = data.OnlyOnce;
 		IsTrade = data.IsTrade;
+		SpeechIndex = data.SpeechIndex;
 		EntryPoints = [];
 		foreach (var entryPointId in data.EntryPointIds) 
 			EntryPoints.Add(vm.GetElement<EntryPoint>(entryPointId));

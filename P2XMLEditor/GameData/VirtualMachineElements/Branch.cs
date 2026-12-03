@@ -17,6 +17,7 @@ namespace P2XMLEditor.GameData.VirtualMachineElements;
 
 public class Branch(ulong id) : VmElement(id), IGraphElement, IFiller<RawBranchData> {
 	public List<VmEither<Condition, PartCondition>> BranchConditions { get; set; }
+	public string? DefaultName { get; set; } // Demo/Alpha only
 	public BranchType BranchType { get; set; }
 	public List<BranchVariantInfo>? BranchVariantInfo { get; set; }
 	public VmEither<Graph, Talking> Parent { get; set; }
@@ -71,6 +72,7 @@ public class Branch(ulong id) : VmElement(id), IGraphElement, IFiller<RawBranchD
 			foreach (var branchConditionId in data.BranchConditionIds)
 				BranchConditions.Add(vm.GetElement<Condition, PartCondition>(branchConditionId));
 		}
+		DefaultName = data.DefaultName;
 		BranchType = data.BranchType;
 		Parent = vm.GetElement<Graph, Talking>(data.ParentId);
 		BranchVariantInfo = data.BranchVariantInfo?
