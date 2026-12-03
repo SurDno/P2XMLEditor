@@ -12,6 +12,7 @@ using static P2XMLEditor.Parsing.Helpers.XElementExtensions;
 namespace P2XMLEditor.Parsing.Element.AlphaXElementParsers;
 
 public class AlphaXElementActionLineLoader : IParser<RawActionLineData> {
+	private const string LoopInfoSeparator = "NEXT&LOOP&PARAM";
 	
 	[PerformanceLogHook]
 	public void ProcessFile(string filePath, List<RawActionLineData> raws) {
@@ -34,12 +35,14 @@ public class AlphaXElementActionLineLoader : IParser<RawActionLineData> {
 				OrderIndex = int.Parse(element.Element("OrderIndex")!.Value)
 			};
 
-			var loopInfo = element.Element("ActionLoopInfo");
-			if (loopInfo != null) {
-				raw.LoopInfoName = loopInfo.Element("Name")?.Value;
-				raw.LoopInfoStart = loopInfo.Element("Start")?.Value;
-				raw.LoopInfoEnd = loopInfo.Element("End")?.Value;
-				raw.LoopInfoRandom = loopInfo.Element("Random")?.Let(ParseBool) ?? false;
+			// ActionLoopInfo is a single text value on every line: "name<sep>start<sep>end" with
+			// <sep> = "NEXT&LOOP&PARAM" on loop lines, whitespace-only on the rest. No Random flag.
+			var loopText = element.Element("ActionLoopInfo")?.Value.Trim();
+			if (!string.IsNullOrEmpty(loopText)) {
+				var parts = loopText.Split(LoopInfoSeparator);
+				raw.LoopInfoName = parts[0];
+				raw.LoopInfoStart = parts.Length > 1 ? parts[1] : null;
+				raw.LoopInfoEnd = parts.Length > 2 ? parts[2] : null;
 			}
 
 			raws.Add(raw);
