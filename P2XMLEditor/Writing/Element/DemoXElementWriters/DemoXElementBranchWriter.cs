@@ -14,7 +14,7 @@ public class DemoXElementBranchWriter : IDemoXElementWriter<Branch> {
 		var obj = CreateDemoBaseElement(element.Id);
 
 		obj.Add(CreateDemoListElementAsLong("BranchConditions", element.BranchConditions.Select(c => c.Id)));
-		if (element.DefaultName != null) obj.Add(new XElement("DefaultName", element.DefaultName));
+		obj.Add(CreateDemoVerbatimElement("DefaultName", element.DefaultName));
 		obj.Add(new XElement("BranchType", element.BranchType.Serialize()));
 
 		if (element.BranchVariantInfo != null)

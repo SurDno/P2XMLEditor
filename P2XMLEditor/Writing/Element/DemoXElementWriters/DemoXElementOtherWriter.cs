@@ -14,7 +14,7 @@ public class DemoXElementOtherWriter : IDemoXElementWriter<Other> {
 		var obj = CreateDemoBaseElement(element.Id);
 
 		if (element.Static.HasValue && (!settings.RemoveDefaultValueTypes || element.Static.Value)) obj.Add(CreateDemoBoolElement("Static", element.Static.Value));
-		if (element.BlueprintCategory != null) obj.Add(new XElement("BlueprintCategory", element.BlueprintCategory));
+		obj.Add(CreateDemoVerbatimElement("BlueprintCategory", element.BlueprintCategory));
 
 		obj.Add(CreateDemoListElementAsLong("FunctionalComponents", element.FunctionalComponents?.Select(c => c.Id) ?? []));
 		
@@ -32,7 +32,7 @@ public class DemoXElementOtherWriter : IDemoXElementWriter<Other> {
 		
 		if (element.Parent != null)
 			obj.Add(new XElement("Parent", element.Parent.Id));
-		if (element.ParentFolder != null) obj.Add(new XElement("ParentFolder", element.ParentFolder));
+		obj.Add(CreateDemoVerbatimElement("ParentFolder", element.ParentFolder));
 
 		obj.Add(CreateDemoScalarList("InheritanceInfo", element.InheritanceInfo));
 		obj.Add(CreateDemoListElementAsLong("Events", element.Events?.Select(e => e.Id) ?? []));
@@ -43,8 +43,8 @@ public class DemoXElementOtherWriter : IDemoXElementWriter<Other> {
 			CreateDemoVerbatimElement("EngineTemplateID", element.EngineTemplateId),
 			CreateDemoVerbatimElement("EngineBaseTemplateID", element.EngineBaseTemplateId)
 		);
-		if (element.EngineBaseTemplatePath != null) obj.Add(new XElement("EngineBaseTemplatePath", element.EngineBaseTemplatePath));
-		if (element.EngineChildsData != null) obj.Add(new XElement("EngineChildsData", element.EngineChildsData));
+		obj.Add(CreateDemoVerbatimElement("EngineBaseTemplatePath", element.EngineBaseTemplatePath));
+		obj.Add(CreateDemoVerbatimElement("EngineChildsData", element.EngineChildsData));
 
 		if (!settings.RemoveDefaultValueTypes || element.Instantiated) obj.Add(CreateDemoBoolElement("Instantiated", element.Instantiated));
 

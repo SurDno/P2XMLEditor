@@ -28,7 +28,7 @@ public class AlphaXElementGameRootWriter : IAlphaXElementWriter<GameRoot> {
 		if (element.CustomTypeIds != null) obj.Add(CreateDemoListElement("CustomTypes", element.CustomTypeIds));
 		obj.Add(CreateDemoListElementAsLong("LogicMaps", element.LogicMaps?.Select(l => l.Id) ?? []));
 		obj.Add(CreateDemoListElementAsLong("GameModes", element.GameModes?.Select(g => g.Id) ?? []));
-		if (element.SaveToXMLTime != null) obj.Add(new XElement("SaveToXMLTime", element.SaveToXMLTime));
+		obj.Add(CreateDemoVerbatimElement("SaveToXMLTime", element.SaveToXMLTime));
 
 		var pairs = element.BaseToEngineGuidsTable?.Select(kvp => $"{kvp.Key}_{kvp.Value}");
 		obj.Add(CreateDemoListElement("BaseToEngineGuidsTable", pairs ?? []));
